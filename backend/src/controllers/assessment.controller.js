@@ -8,7 +8,11 @@ const AssessmentController = {
       const attempt = await AssessmentService.startAttempt(req.user.studentProfileId, skill_id);
       return successResponse(res, attempt, 201);
     } catch (err) {
-      if (err.message.includes('Cooldown active') || err.message.includes('Not enough active questions')) {
+      if (
+        err.message.includes('Cooldown active') ||
+        err.message.includes('Not enough active questions') ||
+        err.message.includes('Skill not configured')
+      ) {
         return errorResponse(res, 400, 'BAD_REQUEST', err.message);
       }
       next(err);
@@ -32,7 +36,13 @@ const AssessmentController = {
       return successResponse(res, result);
     } catch (err) {
       if (err.message === 'Attempt not found') return errorResponse(res, 404, 'NOT_FOUND', err.message);
-      if (err.message.includes('Attempt already completed') || err.message.includes('Invalid option')) {
+      if (
+        err.message.includes('Attempt already completed') ||
+        err.message.includes('Invalid option') ||
+        err.message.includes('time limit exceeded') ||
+        err.message.includes('Duplicate question') ||
+        err.message.includes('does not belong')
+      ) {
         return errorResponse(res, 400, 'BAD_REQUEST', err.message);
       }
       next(err);
@@ -45,6 +55,7 @@ const AssessmentController = {
       if (!result) return errorResponse(res, 404, 'NOT_FOUND', 'Result not found');
       return successResponse(res, result);
     } catch (err) {
+      if (err.message === 'Attempt not found') return errorResponse(res, 404, 'NOT_FOUND', err.message);
       next(err);
     }
   },

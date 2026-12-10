@@ -30,6 +30,21 @@ module.exports = {
     MAX_ACTIVE_PER_ROLE: 10,
   },
 
+  // Canonical Evidence Types (matches DB chk_evidence_type)
+  EVIDENCE_TYPES: [
+    'github_repo',
+    'live_demo',
+    'project',
+    'certification',
+    'course',
+    'assignment',
+    'written_work',
+    'other',
+  ],
+
+  // Canonical Baseline Proficiency Scale
+  PROFICIENCY_LEVELS: ['not_familiar', 'beginner', 'basic', 'intermediate', 'proficient', 'advanced', 'not_sure'],
+
   // Error Codes Enum (Section 11)
   ERROR_CODES: {
     VALIDATION_ERROR: 'VALIDATION_ERROR',

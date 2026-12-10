@@ -32,33 +32,19 @@ export const LoginPage = () => {
     setError('');
 
     try {
-      // Backend returns: { success: true, data: { user: { id, email, role }, accessToken, refreshToken } }
       const data = await authService.login(email.trim(), password);
-
-      if (data.refreshToken) {
-        localStorage.setItem('refreshToken', data.refreshToken);
-      }
-
       const token = data.accessToken || data.token;
       setAuth(data.user, token);
 
-      // Role-based destination routing
-      if (data.user.role === 'student') {
-        try {
-          const profile = await studentService.getProfile();
-          if (profile && profile.profile_completed) {
-            navigate('/student', { replace: true });
-          } else {
-            navigate('/student/profile-setup', { replace: true });
-          }
-        } catch {
-          // If profile fetch fails or hasn't been created yet, route to onboarding
+      try {
+        const profile = await studentService.getProfile();
+        if (profile && profile.profile_completed) {
+          navigate('/student', { replace: true });
+        } else {
           navigate('/student/profile-setup', { replace: true });
         }
-      } else if (data.user.role === 'faculty' || data.user.role === 'admin') {
-        navigate('/faculty', { replace: true });
-      } else {
-        navigate('/', { replace: true });
+      } catch {
+        navigate('/student/profile-setup', { replace: true });
       }
     } catch (err) {
       const serverMsg =

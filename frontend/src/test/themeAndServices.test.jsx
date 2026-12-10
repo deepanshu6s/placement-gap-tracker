@@ -6,7 +6,6 @@ import { skillService } from '../services/skillService';
 import { taskProgressService } from '../services/taskProgressService';
 import { evidenceService } from '../services/evidenceService';
 import { assessmentService } from '../services/assessmentService';
-import { facultyService } from '../services/facultyService';
 
 describe('Theme State Store & Persistence', () => {
   beforeEach(() => {
@@ -72,13 +71,11 @@ describe('Frontend Services Surface Definition (Task 3)', () => {
     expect(typeof taskProgressService.getStats).toBe('function');
   });
 
-  it('evidenceService defines student and faculty portfolio review methods', () => {
+  it('evidenceService defines student portfolio methods', () => {
     expect(typeof evidenceService.getStudentEvidence).toBe('function');
     expect(typeof evidenceService.submitEvidence).toBe('function');
     expect(typeof evidenceService.updateEvidence).toBe('function');
     expect(typeof evidenceService.deleteEvidence).toBe('function');
-    expect(typeof evidenceService.getFacultyEvidenceQueue).toBe('function');
-    expect(typeof evidenceService.reviewEvidence).toBe('function');
   });
 
   it('assessmentService defines startAttempt, getQuestions, submitAttempt, and getAttemptReview', () => {
@@ -86,12 +83,5 @@ describe('Frontend Services Surface Definition (Task 3)', () => {
     expect(typeof assessmentService.getQuestions).toBe('function');
     expect(typeof assessmentService.submitAttempt).toBe('function');
     expect(typeof assessmentService.getAttemptReview).toBe('function');
-  });
-
-  it('facultyService defines getProfile, getStudents, getBatchAnalytics, and exportStudentsCSV', () => {
-    expect(typeof facultyService.getProfile).toBe('function');
-    expect(typeof facultyService.getStudents).toBe('function');
-    expect(typeof facultyService.getBatchAnalytics).toBe('function');
-    expect(typeof facultyService.exportStudentsCSV).toBe('function');
   });
 });

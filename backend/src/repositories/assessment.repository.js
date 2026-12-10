@@ -125,6 +125,14 @@ const AssessmentRepository = {
     return result.rows[0] || null;
   },
 
+  async getAttemptQuestionIds(attemptId) {
+    const result = await query(
+      'SELECT question_id FROM attempt_questions WHERE attempt_id = $1',
+      [attemptId]
+    );
+    return result.rows.map((r) => r.question_id);
+  },
+
   async findLastCompletedAttempt(studentId, skillId) {
     const result = await query(
       `SELECT * FROM assessment_attempts

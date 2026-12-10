@@ -35,13 +35,25 @@ const StudentRepository = {
     return result.rows[0];
   },
 
-  async update(id, { full_name, branch, batch_year, roll_number, cgpa, linkedin_url, github_url }) {
+  async update(id, data) {
+    const existingRes = await query('SELECT * FROM student_profiles WHERE id = $1', [id]);
+    const current = existingRes.rows[0];
+    if (!current) return null;
+
+    const full_name = data.full_name !== undefined ? data.full_name : current.full_name;
+    const branch = data.branch !== undefined ? data.branch : current.branch;
+    const batch_year = data.batch_year !== undefined ? data.batch_year : current.batch_year;
+    const roll_number = data.roll_number !== undefined ? (data.roll_number || null) : current.roll_number;
+    const cgpa = data.cgpa !== undefined ? (data.cgpa === null || data.cgpa === '' ? null : data.cgpa) : current.cgpa;
+    const linkedin_url = data.linkedin_url !== undefined ? (data.linkedin_url || null) : current.linkedin_url;
+    const github_url = data.github_url !== undefined ? (data.github_url || null) : current.github_url;
     const isComplete = !!(full_name && branch && batch_year);
+
     const result = await query(
       `UPDATE student_profiles SET
-         full_name = COALESCE($2, full_name),
-         branch = COALESCE($3, branch),
-         batch_year = COALESCE($4, batch_year),
+         full_name = $2,
+         branch = $3,
+         batch_year = $4,
          roll_number = $5,
          cgpa = $6,
          linkedin_url = $7,
@@ -50,7 +62,7 @@ const StudentRepository = {
          updated_at = NOW()
        WHERE id = $1
        RETURNING *`,
-      [id, full_name, branch, batch_year, roll_number || null, cgpa || null, linkedin_url || null, github_url || null, isComplete]
+      [id, full_name, branch, batch_year, roll_number, cgpa, linkedin_url, github_url, isComplete]
     );
     return result.rows[0] || null;
   },

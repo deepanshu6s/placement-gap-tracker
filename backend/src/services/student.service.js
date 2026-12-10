@@ -52,10 +52,17 @@ const StudentService = {
     if (existing) {
       throw new Error('Profile already exists for this user');
     }
-    
+
+    if (profileData.target_role_id) {
+      const role = await RoleRepository.findById(profileData.target_role_id);
+      if (!role || !role.is_active) {
+        throw new Error('Selected role is invalid or inactive');
+      }
+    }
+
     const profile = await StudentRepository.create({
       user_id: userId,
-      ...profileData
+      ...profileData,
     });
 
     if (profile.target_role_id) {

@@ -1,8 +1,10 @@
 const dotenv = require('dotenv');
 const { z } = require('zod');
 
-// Load environment variables from .env file
-dotenv.config();
+// Load environment variables from .env file in non-test environments
+if (process.env.NODE_ENV !== 'test') {
+  dotenv.config();
+}
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),

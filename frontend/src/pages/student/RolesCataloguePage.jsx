@@ -44,7 +44,7 @@ export const RolesCataloguePage = () => {
 
   const handleSetTargetRole = async (roleId, roleName) => {
     try {
-      await studentService.updateProfile({ target_role_id: roleId });
+      await studentService.updateTargetRole(roleId);
       setCurrentRoleId(roleId);
       setActionSuccess(`Target role updated to "${roleName}". Your readiness score has been recalibrated.`);
       setTimeout(() => setActionSuccess(''), 4500);

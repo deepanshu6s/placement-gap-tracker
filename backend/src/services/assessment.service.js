@@ -58,6 +58,11 @@ const AssessmentService = {
       return attempt;
     } catch (err) {
       await client.query('ROLLBACK');
+      // Handle concurrent startAttempt race on partial unique index
+      if (err.code === '23505') {
+        const existingActive = await AssessmentRepository.findActiveAttempt(studentId, skillId);
+        if (existingActive) return existingActive;
+      }
       throw err;
     } finally {
       client.release();
@@ -81,11 +86,32 @@ const AssessmentService = {
       throw new Error('Attempt already completed or timed out');
     }
 
+    // Server-side timer verification (with 60s network grace)
+    const config = await AssessmentRepository.getAssessmentConfig(attempt.skill_id);
+    const timeLimitMs = (config ? config.time_limit_minutes : 15) * 60 * 1000;
+    const elapsedMs = Date.now() - new Date(attempt.started_at).getTime();
+    if (elapsedMs > timeLimitMs + 60000) {
+      await AssessmentRepository.timeoutAttempt(attempt.id);
+      throw new Error('Assessment time limit exceeded');
+    }
+
+    // Verify question ownership and prevent duplicate question IDs
+    const allowedQuestionIds = new Set(await AssessmentRepository.getAttemptQuestionIds(attempt.id));
+    const seenQuestionIds = new Set();
+
     // Score answers
     const processedAnswers = [];
     let correctCount = 0;
 
     for (const ans of studentAnswers) {
+      if (seenQuestionIds.has(ans.question_id)) {
+        throw new Error(`Duplicate question submission for ${ans.question_id}`);
+      }
+      if (!allowedQuestionIds.has(ans.question_id)) {
+        throw new Error(`Question ${ans.question_id} does not belong to this attempt`);
+      }
+      seenQuestionIds.add(ans.question_id);
+
       // Validate option belongs to question
       if (ans.selected_option_id) {
         const valid = await AssessmentRepository.verifyOptionOwnership(ans.question_id, ans.selected_option_id);

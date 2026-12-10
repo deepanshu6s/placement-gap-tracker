@@ -10,11 +10,10 @@ export const authService = {
     return response.data.data;
   },
   logout: async () => {
-    const refreshToken = localStorage.getItem('refreshToken');
-    await api.post('/auth/logout', { refreshToken });
+    await api.post('/auth/logout', {});
   },
   getMe: async () => {
     const response = await api.get('/auth/me');
     return response.data.data;
-  }
+  },
 };

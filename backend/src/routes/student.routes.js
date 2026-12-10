@@ -1,7 +1,7 @@
 const express = require('express');
 const StudentController = require('../controllers/student.controller');
 const validateRequest = require('../middleware/validateRequest');
-const { studentProfileSchema } = require('../validators/student.validator');
+const { studentProfileSchema, updateTargetRoleSchema } = require('../validators/student.validator');
 const authenticate = require('../middleware/authenticate');
 const authorize = require('../middleware/authorize');
 
@@ -14,6 +14,7 @@ router.get('/me', StudentController.getMyProfile);
 router.post('/me', validateRequest(studentProfileSchema), StudentController.setupProfile);
 router.post('/profile', validateRequest(studentProfileSchema), StudentController.setupProfile);
 router.put('/me', validateRequest(studentProfileSchema), StudentController.updateMyProfile);
+router.patch('/me/target-role', validateRequest(updateTargetRoleSchema), StudentController.updateTargetRole);
 
 // Skill baseline flow
 router.get('/skill-baseline', StudentController.getSkillBaseline);

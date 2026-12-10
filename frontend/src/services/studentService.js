@@ -12,6 +12,10 @@ export const studentService = {
   updateProfile: async (profileData) => {
     const response = await api.put('/students/me', profileData);
     return response.data.data;
+  },
+  updateTargetRole: async (targetRoleId) => {
+    const response = await api.patch('/students/me/target-role', { target_role_id: targetRoleId });
+    return response.data.data;
   }
 };
 

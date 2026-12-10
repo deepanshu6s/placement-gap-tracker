@@ -11,7 +11,7 @@ const loginSchema = z.object({
 });
 
 const refreshSchema = z.object({
-  refreshToken: z.string()
+  refreshToken: z.string().optional(),
 });
 
 module.exports = {

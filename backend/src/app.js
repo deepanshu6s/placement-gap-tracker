@@ -1,6 +1,7 @@
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const requestLogger = require('./middleware/requestLogger');
 const { globalRateLimiter } = require('./middleware/rateLimiter');
@@ -21,9 +22,10 @@ app.use(
   })
 );
 
-// Body Parsers
+// Body & Cookie Parsers
 app.use(express.json({ limit: '10kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+app.use(cookieParser());
 
 // Request Logging
 app.use(requestLogger);

@@ -38,6 +38,20 @@ const StudentController = {
     }
   },
 
+  async updateTargetRole(req, res, next) {
+    try {
+      const profile = await StudentService.updateProfile(req.user.userId, {
+        target_role_id: req.body.target_role_id,
+      });
+      return successResponse(res, profile);
+    } catch (err) {
+      if (err.message === 'Profile not found' || err.message === 'Selected role is invalid or inactive') {
+        return errorResponse(res, 400, 'BAD_REQUEST', err.message);
+      }
+      next(err);
+    }
+  },
+
   async getSkillBaseline(req, res, next) {
     try {
       const StudentRepository = require('../repositories/student.repository');

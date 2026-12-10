@@ -1,13 +1,36 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
+const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 10000,
+  withCredentials: true,
+  timeout: 15000,
 });
+
+// Single-flight refresh lock so parallel 401 responses share one refresh call
+let refreshPromise = null;
+
+export const performTokenRefresh = async () => {
+  if (!refreshPromise) {
+    refreshPromise = axios
+      .post(`${baseURL}/auth/refresh`, {}, { withCredentials: true, timeout: 10000 })
+      .then((res) => {
+        const { accessToken } = res.data.data;
+        const currentUser = useAuthStore.getState().user;
+        useAuthStore.getState().setAuth(currentUser, accessToken);
+        return accessToken;
+      })
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+};
 
 // Request interceptor: attach current in-memory access token
 api.interceptors.request.use(
@@ -27,7 +50,6 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Do not attempt refresh on auth endpoints to prevent loops
     const isAuthRoute =
       originalRequest?.url?.includes('/auth/login') ||
       originalRequest?.url?.includes('/auth/refresh') ||
@@ -36,34 +58,11 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !originalRequest._retry && !isAuthRoute) {
       originalRequest._retry = true;
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        if (!refreshToken) throw new Error('No refresh token present');
-
-        const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-        const res = await axios.post(`${baseURL}/auth/refresh`, { refreshToken });
-
-        // Backend returns: { success: true, data: { accessToken, refreshToken } }
-        const { accessToken, refreshToken: newRefreshToken } = res.data.data;
-
-        if (newRefreshToken) {
-          localStorage.setItem('refreshToken', newRefreshToken);
-        }
-
-        const currentUser = useAuthStore.getState().user;
-        useAuthStore.getState().setAuth(currentUser, accessToken);
-
-        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        const newAccessToken = await performTokenRefresh();
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
         useAuthStore.getState().clearAuth();
-        localStorage.removeItem('refreshToken');
-
-        // Only redirect to login if user is currently inside a protected route
-        const path = window.location.pathname;
-        if (path.startsWith('/student') || path.startsWith('/faculty')) {
-          window.location.href = '/login';
-        }
-
         return Promise.reject(refreshError);
       }
     }

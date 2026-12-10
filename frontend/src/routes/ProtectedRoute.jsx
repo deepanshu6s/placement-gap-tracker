@@ -1,21 +1,24 @@
 import React from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { Spinner } from '../components/ui/Spinner';
 
-export const ProtectedRoute = ({ allowedRoles = null }) => {
-  const { isAuthenticated, accessToken, user } = useAuthStore();
+export const ProtectedRoute = ({ children }) => {
+  const { isAuthenticated, isInitializing } = useAuthStore();
   const location = useLocation();
 
-  if (!isAuthenticated || !accessToken) {
+  if (isInitializing) {
+    return (
+      <div className="min-h-screen bg-[#F5F7FC] flex flex-col items-center justify-center gap-3">
+        <Spinner size="lg" />
+        <p className="text-sm text-[#667085]">Restoring your PathPilot session...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (allowedRoles && user?.role && !allowedRoles.includes(user.role)) {
-    // If user's role does not match the route, navigate to their respective portal
-    return <Navigate to={user.role === 'faculty' ? '/faculty' : '/student'} replace />;
-  }
-
-  return <Outlet />;
+  return children;
 };
-
-export default ProtectedRoute;

@@ -2,12 +2,15 @@ import { create } from 'zustand';
 
 /**
  * Global Authentication Store
- * Manages authenticated user state, JWT access token, and active session status
+ * Manages authenticated user state, JWT access token, and session initialization status.
  */
 export const useAuthStore = create((set) => ({
   user: null,
   accessToken: null,
   isAuthenticated: false,
+  isInitializing: true,
+
+  setInitializing: (isInitializing) => set({ isInitializing }),
 
   setAuth: (userOrPayload, maybeToken) => {
     let user = null;

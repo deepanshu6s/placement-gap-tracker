@@ -21,17 +21,6 @@ export const evidenceService = {
     const response = await api.delete(`/students/evidence/${id}`);
     return response.data.data;
   },
-
-  // Faculty operations
-  getFacultyEvidenceQueue: async (params = {}) => {
-    const response = await api.get('/faculty/evidence', { params });
-    return response.data.data;
-  },
-
-  reviewEvidence: async (id, data) => {
-    const response = await api.put(`/faculty/evidence/${id}/review`, data);
-    return response.data.data;
-  },
 };
 
 export default evidenceService;
