@@ -54,20 +54,24 @@ export const PreparationPage = () => {
         if (!isMounted) return;
         setLogs(Array.isArray(logsData) ? logsData : []);
 
-        // Load skills for student's target role or all skills
+        // Load skills for student's target role or fallback to all skills
+        let resolvedSkills = [];
         if (profile?.target_role_id) {
           const roleDetails = await roleService.getRoleDetails(profile.target_role_id).catch(() => null);
           if (roleDetails?.requirements) {
-            setAvailableSkills(roleDetails.requirements.map((r) => ({ id: r.skill_id, name: r.skill_name })));
+            resolvedSkills = roleDetails.requirements.map((r) => ({ id: r.skill_id, name: r.skill_name }));
           }
         }
 
-        // If no role skills, fallback to all skills
-        if (availableSkills.length === 0) {
+        if (resolvedSkills.length === 0) {
           const allSkills = await skillService.getAllSkills().catch(() => []);
-          if (isMounted && Array.isArray(allSkills) && allSkills.length > 0) {
-            setAvailableSkills(allSkills);
+          if (Array.isArray(allSkills)) {
+            resolvedSkills = allSkills;
           }
+        }
+
+        if (isMounted && resolvedSkills.length > 0) {
+          setAvailableSkills(resolvedSkills);
         }
       } catch (err) {
         console.error('Failed to load preparation data', err);
