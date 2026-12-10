@@ -144,13 +144,64 @@ const AssessmentRepository = {
     return result.rows[0] || null;
   },
 
-  async createAttempt(client, { student_id, skill_id, questions_served }) {
+  async createAttempt(client, { student_id, skill_id, questions_served, mode = 'diagnostic', time_limit_minutes = 15, difficulty_filter = null }) {
     const result = await client.query(
-      `INSERT INTO assessment_attempts (student_id, skill_id, started_at, status, questions_served)
-       VALUES ($1, $2, NOW(), 'in_progress', $3) RETURNING *`,
-      [student_id, skill_id, questions_served]
+      `INSERT INTO assessment_attempts
+         (student_id, skill_id, started_at, status, questions_served, mode, time_limit_minutes, difficulty_filter)
+       VALUES ($1, $2, NOW(), 'in_progress', $3, $4, $5, $6) RETURNING *`,
+      [student_id, skill_id, questions_served, mode, time_limit_minutes, difficulty_filter]
     );
     return result.rows[0];
+  },
+
+  async selectQuestionsFlexible(skillId, { difficultyFilter = 'all', limit = 10, weakOnlyStudentId = null } = {}) {
+    if (weakOnlyStudentId) {
+      const weakRes = await query(
+        `SELECT DISTINCT q.id
+         FROM attempt_answers aa
+         JOIN assessment_attempts att ON att.id = aa.attempt_id
+         JOIN questions q ON q.id = aa.question_id
+         WHERE att.student_id = $1 AND q.skill_id = $2 AND aa.is_correct = false AND q.is_active = true
+         LIMIT $3`,
+        [weakOnlyStudentId, skillId, limit]
+      );
+      if (weakRes.rows.length > 0) {
+        return weakRes.rows.map((r) => r.id);
+      }
+    }
+
+    const params = [skillId];
+    let diffClause = '';
+    if (difficultyFilter && difficultyFilter !== 'all') {
+      params.push(difficultyFilter);
+      diffClause = ` AND difficulty = $${params.length}`;
+    }
+    params.push(limit);
+
+    const res = await query(
+      `SELECT id FROM questions
+       WHERE skill_id = $1 AND is_active = true ${diffClause}
+       ORDER BY RANDOM() LIMIT $${params.length}`,
+      params
+    );
+    return res.rows.map((r) => r.id);
+  },
+
+  async getAssessmentTopics(studentId) {
+    const res = await query(
+      `SELECT s.id, s.name, s.category, s.description,
+              COUNT(q.id) FILTER (WHERE q.is_active = true)::int AS question_count,
+              sss.current_score, sss.best_score, sss.attempt_count
+       FROM skills s
+       LEFT JOIN questions q ON q.skill_id = s.id
+       LEFT JOIN student_skill_scores sss ON sss.skill_id = s.id AND sss.student_id = $1
+       WHERE s.is_active = true
+       GROUP BY s.id, s.name, s.category, s.description, sss.current_score, sss.best_score, sss.attempt_count
+       HAVING COUNT(q.id) FILTER (WHERE q.is_active = true) > 0
+       ORDER BY s.name ASC`,
+      [studentId]
+    );
+    return res.rows;
   },
 
   async createAttemptQuestions(client, attemptId, questionIds) {
@@ -171,11 +222,12 @@ const AssessmentRepository = {
         [attemptId, ans.question_id, ans.selected_option_id || null, ans.is_correct]
       );
     }
-    // Update attempt status
+    // Update attempt status and elapsed time
     const result = await client.query(
       `UPDATE assessment_attempts SET
          status = 'completed',
          submitted_at = NOW(),
+         time_spent_seconds = GREATEST(0, EXTRACT(EPOCH FROM (NOW() - started_at))::int),
          raw_score = $2,
          skill_score = $3
        WHERE id = $1 RETURNING *`,

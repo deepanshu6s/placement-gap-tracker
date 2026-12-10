@@ -2,10 +2,33 @@ const AssessmentService = require('../services/assessment.service');
 const { successResponse, errorResponse } = require('../utils/response.utils');
 
 const AssessmentController = {
+  async getTopics(req, res, next) {
+    try {
+      const topics = await AssessmentService.getTopics(req.user.studentProfileId);
+      return successResponse(res, topics);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async getHistory(req, res, next) {
+    try {
+      const history = await AssessmentService.getHistory(req.user.studentProfileId);
+      return successResponse(res, history);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async startAttempt(req, res, next) {
     try {
-      const { skill_id } = req.body;
-      const attempt = await AssessmentService.startAttempt(req.user.studentProfileId, skill_id);
+      const { skill_id, mode, difficulty_filter, question_count, time_limit_minutes } = req.body;
+      const attempt = await AssessmentService.startAttempt(req.user.studentProfileId, skill_id, {
+        mode,
+        difficulty_filter,
+        question_count,
+        time_limit_minutes,
+      });
       return successResponse(res, attempt, 201);
     } catch (err) {
       if (
@@ -25,6 +48,29 @@ const AssessmentController = {
       return successResponse(res, questions);
     } catch (err) {
       if (err.message === 'Attempt not found') return errorResponse(res, 404, 'NOT_FOUND', err.message);
+      next(err);
+    }
+  },
+
+  async checkPracticeAnswer(req, res, next) {
+    try {
+      const { question_id, selected_option_id } = req.body;
+      const result = await AssessmentService.checkPracticeAnswer(
+        req.params.attemptId,
+        req.user.studentProfileId,
+        question_id,
+        selected_option_id
+      );
+      return successResponse(res, result);
+    } catch (err) {
+      if (err.message === 'Attempt not found') return errorResponse(res, 404, 'NOT_FOUND', err.message);
+      if (
+        err.message.includes('Practice Mode') ||
+        err.message.includes('Invalid option') ||
+        err.message.includes('does not belong')
+      ) {
+        return errorResponse(res, 400, 'BAD_REQUEST', err.message);
+      }
       next(err);
     }
   },

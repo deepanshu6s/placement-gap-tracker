@@ -1,81 +1,100 @@
 import { create } from 'zustand';
 
-// ─── Theme helpers ────────────────────────────────────────────────────────────
-const THEME_KEY = 'pt-theme';
-const ONBOARDING_KEY = 'pt-onboarding-seen';
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem('pt-theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return 'light';
+};
 
-const applyTheme = (theme) => {
-  const root = document.documentElement;
-  root.setAttribute('data-theme', theme);
-  if (theme === 'light') {
-    root.classList.add('light');
-    root.classList.remove('dark');
-  } else {
-    root.classList.add('dark');
-    root.classList.remove('light');
+const applyThemeToDOM = (theme) => {
+  try {
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('pt-theme', theme);
+  } catch {
+    // ignore storage errors
   }
 };
 
-const getSavedTheme = () => {
-  try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; }
-};
+applyThemeToDOM(getInitialTheme());
 
-export const useUiStore = create((set) => {
-  const initialTheme = getSavedTheme();
-  applyTheme(initialTheme);
+let toastCounter = 0;
 
-  return {
-    // ── Sidebar ──────────────────────────────────────────────────────────────
-    isSidebarOpen: false,
-    activeModal: null,
+export const useUiStore = create((set) => ({
+  isSidebarOpen: false,
+  theme: getInitialTheme(),
+  toasts: [],
+  onboardingVisible: false,
 
-    toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
-    openSidebar:  () => set({ isSidebarOpen: true }),
-    closeSidebar: () => set({ isSidebarOpen: false }),
-    openModal:  (modalId) => set({ activeModal: modalId }),
-    closeModal: () => set({ activeModal: null }),
+  toggleSidebar: () => set((state) => ({ isSidebarOpen: !state.isSidebarOpen })),
+  closeSidebar: () => set({ isSidebarOpen: false }),
+  openSidebar: () => set({ isSidebarOpen: true }),
 
-    // ── Theme ─────────────────────────────────────────────────────────────────
-    theme: initialTheme,
-    toggleTheme: () =>
-      set((state) => {
-        const next = state.theme === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
-        try { localStorage.setItem(THEME_KEY, next); } catch {}
-        return { theme: next };
-      }),
-    setTheme: (theme) => {
-      applyTheme(theme);
-      try { localStorage.setItem(THEME_KEY, theme); } catch {}
-      set({ theme });
-    },
+  toggleTheme: () =>
+    set((state) => {
+      const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
+      applyThemeToDOM(nextTheme);
+      return { theme: nextTheme };
+    }),
 
-    // ── Onboarding ────────────────────────────────────────────────────────────
-    onboardingVisible: false,
-    showOnboarding: () => set({ onboardingVisible: true }),
-    hideOnboarding: (userId) => {
-      try {
-        const key = userId ? `${ONBOARDING_KEY}-${userId}` : ONBOARDING_KEY;
-        localStorage.setItem(key, 'true');
-      } catch {}
-      set({ onboardingVisible: false });
-    },
-    checkAndShowOnboarding: (userId) => {
-      try {
-        const key = userId ? `${ONBOARDING_KEY}-${userId}` : ONBOARDING_KEY;
-        const seen = localStorage.getItem(key);
-        if (!seen) set({ onboardingVisible: true });
-      } catch {}
-    },
-    hasSeenOnboarding: (userId) => {
-      try {
-        const key = userId ? `${ONBOARDING_KEY}-${userId}` : ONBOARDING_KEY;
-        return localStorage.getItem(key) === 'true';
-      } catch {
-        return false;
-      }
-    },
-  };
-});
+  setTheme: (theme) => {
+    applyThemeToDOM(theme);
+    set({ theme });
+  },
+
+  addToast: ({ type = 'info', title, message, duration = 4000 }) => {
+    const id = ++toastCounter;
+    set((state) => ({
+      toasts: [...state.toasts, { id, type, title, message }],
+    }));
+    if (duration > 0) {
+      setTimeout(() => {
+        set((state) => ({
+          toasts: state.toasts.filter((t) => t.id !== id),
+        }));
+      }, duration);
+    }
+    return id;
+  },
+
+  removeToast: (id) =>
+    set((state) => ({
+      toasts: state.toasts.filter((t) => t.id !== id),
+    })),
+
+  hasSeenOnboarding: (userId) => {
+    try {
+      if (!userId) return true;
+      return localStorage.getItem(`pt-onboarding-seen-${userId}`) === 'true';
+    } catch {
+      return true;
+    }
+  },
+
+  checkAndShowOnboarding: (userId) => {
+    try {
+      if (!userId) return;
+      const seen = localStorage.getItem(`pt-onboarding-seen-${userId}`) === 'true';
+      if (!seen) set({ onboardingVisible: true });
+    } catch {
+      // ignore
+    }
+  },
+
+  hideOnboarding: (userId) => {
+    try {
+      if (userId) localStorage.setItem(`pt-onboarding-seen-${userId}`, 'true');
+    } catch {
+      // ignore
+    }
+    set({ onboardingVisible: false });
+  },
+}));
 
 export default useUiStore;

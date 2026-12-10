@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 export const Input = ({
   label,
@@ -10,67 +10,44 @@ export const Input = ({
   icon: Icon,
   ...props
 }) => {
+  const generatedId = useId();
+  const inputId = id || generatedId;
+
   return (
     <div className="w-full">
       {label && (
         <label
-          htmlFor={id}
-          className="block text-xs sm:text-sm font-medium mb-1.5"
-          style={{ color: 'var(--text-primary)' }}
+          htmlFor={inputId}
+          className="block text-xs sm:text-sm font-medium mb-1.5 text-[var(--text-primary)]"
         >
           {label}
         </label>
       )}
       <div className="relative">
         {Icon && (
-          <div
-            className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            <Icon size={17} />
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--text-muted)]">
+            <Icon size={16} aria-hidden="true" />
           </div>
         )}
         <input
-          id={id}
+          id={inputId}
           type={type}
-          className={`w-full rounded-lg ${Icon ? 'pl-10 pr-3.5' : 'px-3.5'} py-2 text-sm border focus:outline-none focus:ring-2 transition-all duration-150 disabled:opacity-50 ${className}`}
-          style={{
-            background: 'var(--surface-input)',
-            borderColor: error ? 'var(--color-coral)' : 'var(--border-primary)',
-            color: 'var(--text-primary)',
-          }}
-          onFocus={(e) => {
-            e.currentTarget.style.borderColor = error ? 'var(--color-coral)' : 'var(--color-orange)';
-            e.currentTarget.style.boxShadow = error
-              ? '0 0 0 2px rgba(255,82,111,0.15)'
-              : '0 0 0 2px rgba(255,106,42,0.15)';
-          }}
-          onBlur={(e) => {
-            e.currentTarget.style.borderColor = error ? 'var(--color-coral)' : 'var(--border-primary)';
-            e.currentTarget.style.boxShadow = 'none';
-          }}
-          onMouseEnter={(e) => {
-            if (!e.currentTarget.matches(':focus')) {
-              e.currentTarget.style.borderColor = error ? 'var(--color-coral)' : 'var(--border-active)';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (!e.currentTarget.matches(':focus')) {
-              e.currentTarget.style.borderColor = error ? 'var(--color-coral)' : 'var(--border-primary)';
-            }
-          }}
+          aria-invalid={Boolean(error)}
+          className={`w-full rounded-lg ${Icon ? 'pl-10 pr-3.5' : 'px-3.5'} py-2 text-sm bg-[var(--surface-input)] text-[var(--text-primary)] border transition-colors focus:outline-none focus:ring-2 disabled:opacity-50 ${
+            error
+              ? 'border-[#E5484D] focus:border-[#E5484D] focus:ring-[#E5484D]/20'
+              : 'border-[var(--border-primary)] hover:border-[#6658E8]/50 focus:border-[#6658E8] focus:ring-[#6658E8]/20'
+          } ${className}`}
           {...props}
         />
       </div>
       {error && (
-        <p className="mt-1 text-xs font-medium" style={{ color: 'var(--color-coral)' }}>
+        <p className="mt-1.5 text-xs text-[#E5484D] font-medium" role="alert">
           {error}
         </p>
       )}
-      {!error && helperText && (
-        <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-          {helperText}
-        </p>
+      {helperText && !error && (
+        <p className="mt-1.5 text-xs text-[var(--text-muted)]">{helperText}</p>
       )}
     </div>
   );

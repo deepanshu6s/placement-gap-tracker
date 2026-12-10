@@ -1,8 +1,9 @@
 const BaselineRepository = require('../repositories/baseline.repository');
 const RoleRepository = require('../repositories/role.repository');
 const StudentRepository = require('../repositories/student.repository');
+const { PROFICIENCY_LEVELS } = require('../config/constants');
 
-const VALID_LEVELS = ['beginner', 'intermediate', 'proficient', 'not_sure'];
+const VALID_LEVELS = PROFICIENCY_LEVELS;
 
 const BaselineService = {
   async getBaseline(studentId, explicitRoleId = null) {

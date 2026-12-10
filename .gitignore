@@ -40,6 +40,10 @@ pnpm-debug.log*
 pgdata/
 docker-volumes/
 
+# Uploaded user files (resumes & evidence attachments)
+backend/storage/
+uploads/
+
 # Editor & IDE local files
 .vscode/*
 !.vscode/extensions.json

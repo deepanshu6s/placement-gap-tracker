@@ -1,574 +1,338 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Navbar } from '../components/layout/Navbar';
-import { Button } from '../components/ui/Button';
-import { Card } from '../components/ui/Card';
-import { Badge } from '../components/ui/Badge';
 import {
-  Sparkles,
+  ArrowRight,
+  Compass,
+  FileText,
   Target,
-  Brain,
+  ClipboardCheck,
+  Map,
+  FolderGit2,
   BarChart3,
   CheckCircle2,
-  ArrowRight,
-  TrendingUp,
-  Clock,
-  Activity,
-  Award,
+  AlertTriangle,
+  HelpCircle,
+  ChevronDown,
+  Code2,
+  MessageSquareCode,
 } from 'lucide-react';
+import { PublicHeader } from '../components/layout/PublicHeader';
+import { PublicFooter } from '../components/layout/PublicFooter';
+import { Button } from '../components/ui/Button';
+import { Badge } from '../components/ui/Badge';
+
+const JOURNEY_STEPS = [
+  { step: '01', title: 'Upload Resume', desc: 'Parse skills, education, and projects into an editable profile.', icon: FileText },
+  { step: '02', title: 'Pick Target Role', desc: 'Choose from 11+ technical roles with transparent skill maps.', icon: Compass },
+  { step: '03', title: 'Diagnostic Quiz', desc: 'Verify real ability across timed, practice, and weak-topic modes.', icon: ClipboardCheck },
+  { step: '04', title: 'Pinpoint Gaps', desc: 'Separate Confirmed Gaps from Needs More Evidence and Met skills.', icon: Target },
+  { step: '05', title: 'Follow Roadmap', desc: 'Work through dependency-aware tasks, projects, and study plans.', icon: Map },
+  { step: '06', title: 'Build Evidence', desc: 'Link GitHub repos, demos, and certifications to prove readiness.', icon: FolderGit2 },
+];
+
+const ROLE_HIGHLIGHTS = [
+  { name: 'Software Engineer', focus: 'DSA, OOP, DBMS, OS, System Design', tag: 'Core CS' },
+  { name: 'Full Stack Developer', focus: 'React, Node.js, REST APIs, PostgreSQL, Git', tag: 'Web' },
+  { name: 'Backend Developer', focus: 'Node.js / Java, SQL, Caching, Auth, Testing', tag: 'API & Data' },
+  { name: 'Cloud / AWS Engineer', focus: 'Linux, Networking, IAM, EC2/S3, Docker', tag: 'Cloud' },
+  { name: 'Data Analyst', focus: 'SQL, Python, Statistics, Data Modeling', tag: 'Analytics' },
+  { name: 'QA Automation Engineer', focus: 'Testing, JavaScript/Python, APIs, CI/CD', tag: 'Quality' },
+];
+
+const FAQS = [
+  {
+    q: 'How does PathPilot avoid treating every missing keyword as a skill gap?',
+    a: 'PathPilot separates skills into three states: Confirmed Gap (diagnostic or practical evidence shows a shortfall), Needs More Evidence (unassessed or insufficient data), and Requirement Met.',
+  },
+  {
+    q: 'Can I change my target career role later without losing progress?',
+    a: 'Yes. Your diagnostic scores, study logs, DSA progress, and evidence portfolio stay intact when you switch roles—only role-specific gap priorities and roadmap weights recalibrate.',
+  },
+  {
+    q: 'Does PathPilot require paid AI APIs or fabricate readiness scores?',
+    a: 'No. Every readiness percentage, gap priority, and recommendation is computed deterministically from your stored quiz attempts, baselines, tasks, and evidence.',
+  },
+  {
+    q: 'Is DSA Practice separate from my role readiness score?',
+    a: 'Yes. The DSA Practice Studio tracks your topic checklists, solved problems, complexity notes, and revision reminders independently so you can drill algorithms without distorting role-specific metrics.',
+  },
+];
 
 export const LandingPage = () => {
+  const [openFaq, setOpenFaq] = useState(0);
+
   return (
-    <div
-      className="min-h-screen flex flex-col selection:bg-[#FF6A2A]/20 selection:text-[#FF6A2A]"
-      style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}
-    >
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-[#F5F7FC] text-[#172033]">
+      <PublicHeader />
 
-      <main className="flex-1 w-full">
-        {/* ========================================================================= */}
-        {/* HERO SECTION */}
-        {/* ========================================================================= */}
-        <section
-          className="relative w-full border-b pt-8 sm:pt-14 pb-14 sm:pb-20"
-          style={{ borderColor: 'var(--border-primary)' }}
-        >
-          <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 w-full">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-              {/* Left Column: Hero Content */}
-              <div className="lg:col-span-7 space-y-5">
-                <div
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-medium"
-                  style={{
-                    background: 'var(--surface-card)',
-                    borderColor: 'var(--border-primary)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  <span className="w-2 h-2 rounded-full bg-[#FF6A2A]" />
-                  <span className="text-[var(--color-orange)] font-semibold">Career Diagnostic Platform</span>
-                  <span style={{ color: 'var(--border-primary)' }}>|</span>
-                  <span>Placement Analytics</span>
-                </div>
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="bg-[#101828] text-white relative overflow-hidden">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-6 space-y-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6658E8]/20 border border-[#8875F6]/30 text-xs font-semibold text-[#C7C0FF]">
+                <span>Student Placement Readiness Platform</span>
+              </div>
 
-                <div className="space-y-3">
-                  <h1
-                    className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight"
-                    style={{ color: 'var(--text-primary)' }}
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12]">
+                Know your gaps.{' '}
+                <span className="text-[#8875F6]">Build your path.</span>{' '}
+                Get placement-ready.
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
+                Upload your resume, benchmark yourself against real engineering roles, verify your skills
+                with timed diagnostics, and follow a personalized roadmap backed by practical evidence.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Link to="/register">
+                  <Button size="lg" icon={ArrowRight}>
+                    Start Free Preparation
+                  </Button>
+                </Link>
+                <Link to="/explore-roles">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-slate-600 text-white hover:bg-slate-800 hover:border-slate-500"
                   >
-                    Understand Your Skills.{' '}
-                    <span className="text-[var(--color-orange)]">Improve Your Placement Readiness.</span>
-                  </h1>
-                  <p className="text-base sm:text-lg font-semibold text-[var(--color-amber)] tracking-wide">
-                    Know Your Gaps. Build Your Skills. Get Placement-Ready.
-                  </p>
+                    Explore Career Roles
+                  </Button>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800 text-xs sm:text-sm text-slate-300">
+                <div>
+                  <p className="font-bold text-white text-lg">11+</p>
+                  <p className="text-slate-400">Career Role Maps</p>
+                </div>
+                <div>
+                  <p className="font-bold text-white text-lg">3-State</p>
+                  <p className="text-slate-400">Gap Diagnostics</p>
+                </div>
+                <div>
+                  <p className="font-bold text-white text-lg">100%</p>
+                  <p className="text-slate-400">Student-First</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Built-in SVG / CSS Product Preview */}
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl border border-slate-700/80 bg-[#172033] p-5 shadow-elevated space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-700/70 pb-3">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#E5484D]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#F4B45F]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#12B891]" />
+                    <span className="ml-2 text-xs font-mono text-slate-400">pathpilot.app/student</span>
+                  </div>
+                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-[#12B891]/20 text-[#12B891]">
+                    Target: Backend Developer
+                  </span>
                 </div>
 
-                <p
-                  className="text-sm sm:text-base leading-relaxed max-w-2xl"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Benchmark your technical competencies against role-specific industry standards.
-                  Identify critical skill gaps with server-evaluated tests, track self-directed study,
-                  and walk into recruitment interviews with confidence.
-                </p>
-
-                {/* Clear Actions */}
-                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <Link to="/register">
-                    <Button variant="primary" size="lg" className="w-full sm:w-auto" icon={Sparkles}>
-                      Create Account
-                    </Button>
-                  </Link>
-                  <Link to="/login">
-                    <Button variant="secondary" size="lg" className="w-full sm:w-auto" icon={ArrowRight}>
-                      Sign In
-                    </Button>
-                  </Link>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl bg-[#101828] p-3.5 border border-slate-800">
+                    <p className="text-[11px] text-slate-400">Role Coverage</p>
+                    <p className="text-2xl font-bold text-white mt-1">72%</p>
+                    <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                      <div className="h-full w-[72%] bg-[#12B891] rounded-full" />
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#101828] p-3.5 border border-slate-800">
+                    <p className="text-[11px] text-slate-400">Confirmed Gaps</p>
+                    <p className="text-2xl font-bold text-[#F4B45F] mt-1">2</p>
+                    <p className="text-[11px] text-slate-400 mt-1">SQL, System Design</p>
+                  </div>
+                  <div className="rounded-xl bg-[#101828] p-3.5 border border-slate-800">
+                    <p className="text-[11px] text-slate-400">Quiz Accuracy</p>
+                    <p className="text-2xl font-bold text-[#8875F6] mt-1">81%</p>
+                    <p className="text-[11px] text-slate-400 mt-1">6 attempts logged</p>
+                  </div>
                 </div>
 
-                {/* Key Value Points */}
-                <div
-                  className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t text-xs"
-                  style={{ borderColor: 'var(--border-primary)', color: 'var(--text-secondary)' }}
-                >
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={15} className="text-[var(--color-orange)] flex-shrink-0" />
-                    <span>Objective MCQ Tests</span>
+                <div className="rounded-xl bg-[#101828] p-4 border border-slate-800 space-y-2.5">
+                  <p className="text-xs font-semibold text-slate-300">Live Skill Gap Classification</p>
+                  <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">
+                    <span className="text-slate-200">Node.js &amp; REST APIs</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#12B891]/15 text-[#12B891] font-medium">Requirement Met</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={15} className="text-[var(--color-amber)] flex-shrink-0" />
-                    <span>Weighted Readiness Score</span>
+                  <div className="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80">
+                    <span className="text-slate-200">DBMS &amp; SQL Indexing</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#E5484D]/15 text-[#F87171] font-medium">Confirmed Gap</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 size={15} className="text-[var(--color-orange)] flex-shrink-0" />
-                    <span>Actionable Next Steps</span>
+                  <div className="flex items-center justify-between text-xs py-1.5">
+                    <span className="text-slate-200">Docker &amp; CI/CD</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#F4B45F]/15 text-[#F4B45F] font-medium">Needs More Evidence</span>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
 
-              {/* Right Column: Clean Product Preview Composition */}
-              <div className="lg:col-span-5 w-full">
+        {/* How It Works */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div className="max-w-2xl mb-10">
+            <Badge variant="indigo">Workflow</Badge>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-3">
+              A connected preparation loop from resume to offer
+            </h2>
+            <p className="text-sm sm:text-base text-[#667085] mt-2">
+              Every quiz, task, and project updates your real readiness state—no disconnected checklists.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {JOURNEY_STEPS.map((item) => {
+              const Icon = item.icon;
+              return (
                 <div
-                  className="rounded-xl p-4 sm:p-5 border shadow-card-elevated space-y-4"
-                  style={{
-                    background: 'var(--surface-elevated)',
-                    borderColor: 'var(--border-primary)',
-                  }}
+                  key={item.step}
+                  className="rounded-xl border border-[#E5E9F2] bg-white p-6 shadow-card flex flex-col gap-3"
                 >
-                  {/* Preview Header */}
-                  <div
-                    className="flex items-center justify-between pb-3 border-b"
-                    style={{ borderColor: 'var(--border-primary)' }}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#FF526F]" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#FFC857]" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#FF6A2A]" />
-                      <span className="ml-1 text-xs font-semibold text-[var(--text-secondary)]">
-                        Target: Full-Stack Engineer
-                      </span>
-                    </div>
-                    <Badge variant="orange" size="sm">
-                      Dashboard Preview
-                    </Badge>
-                  </div>
-
-                  {/* Summary Metric Cards */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div
-                      className="p-3 rounded-lg border text-center"
-                      style={{
-                        background: 'var(--surface-card)',
-                        borderColor: 'var(--border-primary)',
-                      }}
-                    >
-                      <span className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wider block mb-1">
-                        Placement Readiness
-                      </span>
-                      <div className="text-2xl font-black text-[var(--color-orange)]">
-                        78%
-                      </div>
-                      <span className="text-[10px] text-[var(--color-amber)] font-medium">
-                        High Readiness
-                      </span>
-                    </div>
-
-                    <div
-                      className="p-3 rounded-lg border text-center"
-                      style={{
-                        background: 'var(--surface-card)',
-                        borderColor: 'var(--border-primary)',
-                      }}
-                    >
-                      <span className="text-[11px] font-medium text-[var(--text-muted)] uppercase tracking-wider block mb-1">
-                        Critical Skill Gaps
-                      </span>
-                      <div className="text-2xl font-black text-[#FF526F]">
-                        1
-                      </div>
-                      <span className="text-[10px] text-[var(--text-muted)]">
-                        Requires Practice
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Competency Gap List */}
-                  <div
-                    className="p-3.5 rounded-lg border space-y-2.5 text-xs"
-                    style={{
-                      background: 'var(--surface-card)',
-                      borderColor: 'var(--border-primary)',
-                    }}
-                  >
-                    <span className="text-[11px] font-semibold text-[var(--text-muted)] uppercase tracking-wider block">
-                      Core Competency Gaps
+                  <div className="flex items-center justify-between">
+                    <span className="w-10 h-10 rounded-lg bg-[#6658E8]/10 text-[#6658E8] flex items-center justify-center">
+                      <Icon size={20} aria-hidden="true" />
                     </span>
+                    <span className="font-mono text-xs font-semibold text-[#667085]">{item.step}</span>
+                  </div>
+                  <h3 className="text-base font-semibold text-[#172033]">{item.title}</h3>
+                  <p className="text-sm text-[#475467] leading-relaxed">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3-State Gap Intelligence + Features */}
+        <section id="features" className="bg-white border-y border-[#E5E9F2] py-16 sm:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+              <div className="space-y-4">
+                <Badge variant="teal">Skill-Gap Intelligence</Badge>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                  Honest diagnostics: never confuse unassessed skills with confirmed gaps
+                </h2>
+                <p className="text-sm sm:text-base text-[#475467] leading-relaxed">
+                  PathPilot evaluates role requirements alongside your self-reported baseline, quiz results,
+                  task completions, and portfolio evidence to place every skill into one of three clear states.
+                </p>
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FEECEE]/50 border border-[#E5484D]/20">
+                    <AlertTriangle size={18} className="text-[#E5484D] mt-0.5 flex-shrink-0" />
                     <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[var(--text-primary)]">Data Structures &amp; Algorithms</span>
-                        <span className="text-[var(--color-orange)] font-semibold">85 / 90</span>
-                      </div>
-                      <div className="w-full bg-[var(--surface-hover)] h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-[var(--color-orange)] h-full w-[94%]" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[var(--text-primary)]">Database &amp; SQL Querying</span>
-                        <span className="text-[var(--color-amber)] font-semibold">65 / 80</span>
-                      </div>
-                      <div className="w-full bg-[var(--surface-hover)] h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-[var(--color-amber)] h-full w-[81%]" />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex justify-between mb-1">
-                        <span className="text-[var(--text-primary)]">System Architecture</span>
-                        <span className="text-[#FF526F] font-semibold">45 / 75</span>
-                      </div>
-                      <div className="w-full bg-[var(--surface-hover)] h-1.5 rounded-full overflow-hidden">
-                        <div className="bg-[#FF526F] h-full w-[60%]" />
-                      </div>
+                      <p className="text-sm font-semibold text-[#172033]">Confirmed Gap</p>
+                      <p className="text-xs text-[#475467]">Verified diagnostic or practical evidence is below the role requirement.</p>
                     </div>
                   </div>
-
-                  {/* Sample Prescriptive Action */}
-                  <div
-                    className="p-3 rounded-lg border flex items-center justify-between gap-2.5"
-                    style={{
-                      background: 'var(--surface-card)',
-                      borderColor: 'var(--border-primary)',
-                    }}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="p-2 rounded-md bg-[var(--surface-hover)] text-[var(--color-orange)] border border-[var(--border-primary)]">
-                        <Activity size={16} />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-[var(--text-primary)]">System Architecture</span>
-                          <Badge variant="coral" size="sm">High Priority</Badge>
-                        </div>
-                        <p className="text-[11px] text-[var(--text-muted)]">Recommended: Complete diagnostic test</p>
-                      </div>
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#FEF6E9]/70 border border-[#F4B45F]/30">
+                    <HelpCircle size={18} className="text-[#D9923B] mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#172033]">Needs More Evidence</p>
+                      <p className="text-xs text-[#475467]">Not yet tested or missing practical proof—prompting a quick quiz or project.</p>
                     </div>
-                    <Link to="/register">
-                      <Button variant="outline" size="sm" className="text-xs py-1">
-                        Diagnose
-                      </Button>
-                    </Link>
                   </div>
+                  <div className="flex items-start gap-3 p-3.5 rounded-xl bg-[#E6F8F3]/70 border border-[#12B891]/25">
+                    <CheckCircle2 size={18} className="text-[#0E9374] mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-sm font-semibold text-[#172033]">Requirement Met</p>
+                      <p className="text-xs text-[#475467]">Diagnostic score and supporting evidence satisfy the role target.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                  <p className="text-[11px] text-center text-[#786D65]">
-                    * Illustrative demonstration values. Create an account to track your verified scores.
-                  </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="rounded-xl border border-[#E5E9F2] bg-[#F5F7FC] p-5 space-y-2">
+                  <ClipboardCheck size={20} className="text-[#6658E8]" />
+                  <h3 className="font-semibold text-sm">4-Mode Quiz Center</h3>
+                  <p className="text-xs text-[#475467]">Practice, Timed Exam, Diagnostic, and Weak-Topic drills with instant explanations.</p>
+                </div>
+                <div className="rounded-xl border border-[#E5E9F2] bg-[#F5F7FC] p-5 space-y-2">
+                  <Code2 size={20} className="text-[#6658E8]" />
+                  <h3 className="font-semibold text-sm">DSA Practice Studio</h3>
+                  <p className="text-xs text-[#475467]">17 core DSA topics, complexity logs, confidence ratings, and revision reminders.</p>
+                </div>
+                <div className="rounded-xl border border-[#E5E9F2] bg-[#F5F7FC] p-5 space-y-2">
+                  <MessageSquareCode size={20} className="text-[#12B891]" />
+                  <h3 className="font-semibold text-sm">Interview &amp; STAR Prep</h3>
+                  <p className="text-xs text-[#475467]">Categorized Q&amp;A bank, self-paced mock sessions, and STAR behavioral builder.</p>
+                </div>
+                <div className="rounded-xl border border-[#E5E9F2] bg-[#F5F7FC] p-5 space-y-2">
+                  <BarChart3 size={20} className="text-[#12B891]" />
+                  <h3 className="font-semibold text-sm">Real Progress Analytics</h3>
+                  <p className="text-xs text-[#475467]">Interactive Recharts views of study hours, quiz accuracy, and role coverage.</p>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* HOW IT WORKS SECTION */}
-        {/* ========================================================================= */}
-        <section
-          id="workflow"
-          className="w-full py-12 sm:py-16 border-b transition-colors"
-          style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-primary)' }}
-        >
-          <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 w-full">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-2">
-              <Badge variant="orange">Continuous Diagnostic Loop</Badge>
-              <h2
-                className="text-2xl sm:text-3xl font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                How The Closed-Loop Workflow Works
+        {/* Career Roles Preview */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <Badge variant="violet">Career Roles</Badge>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mt-3">
+                Explore real technical career pathways
               </h2>
-              <p className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-                A deterministic, four-step continuous improvement workflow from baseline assessment to verified placement readiness.
-              </p>
             </div>
+            <Link to="/explore-roles">
+              <Button variant="outline" size="sm" icon={ArrowRight}>
+                View Full Catalogue
+              </Button>
+            </Link>
+          </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {/* Step 1 */}
-              <div
-                className="border rounded-xl p-5 transition-colors"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div
-                  className="w-9 h-9 rounded-lg border flex items-center justify-center font-bold text-sm mb-4"
-                  style={{
-                    background: 'var(--surface-hover)',
-                    borderColor: 'var(--border-primary)',
-                    color: 'var(--color-orange)',
-                  }}
-                >
-                  01
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {ROLE_HIGHLIGHTS.map((role) => (
+              <div key={role.name} className="rounded-xl border border-[#E5E9F2] bg-white p-5 shadow-card">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <h3 className="font-semibold text-[#172033]">{role.name}</h3>
+                  <Badge variant="neutral" size="sm">{role.tag}</Badge>
                 </div>
-                <h3 className="text-base font-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>Assess Competencies</h3>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Participate in timed, topic-specific assessments with server-validated timer enforcement and difficulty bands.
-                </p>
+                <p className="text-xs text-[#667085]">{role.focus}</p>
               </div>
-
-              {/* Step 2 */}
-              <div
-                className="border rounded-xl p-5 transition-colors"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div
-                  className="w-9 h-9 rounded-lg border flex items-center justify-center font-bold text-sm mb-4"
-                  style={{
-                    background: 'var(--surface-hover)',
-                    borderColor: 'var(--border-primary)',
-                    color: 'var(--color-amber)',
-                  }}
-                >
-                  02
-                </div>
-                <h3 className="text-base font-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>Diagnose Skill Gaps</h3>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Automatically compare your scores against benchmark requirements of your chosen industry career role.
-                </p>
-              </div>
-
-              {/* Step 3 */}
-              <div
-                className="border rounded-xl p-5 transition-colors"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div
-                  className="w-9 h-9 rounded-lg border flex items-center justify-center font-bold text-sm mb-4"
-                  style={{
-                    background: 'var(--surface-hover)',
-                    borderColor: 'var(--border-primary)',
-                    color: 'var(--color-coral)',
-                  }}
-                >
-                  03
-                </div>
-                <h3 className="text-base font-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>Targeted Improvement</h3>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Receive rule-based recommendations prioritized by impact. Focus your practice where gaps are most critical.
-                </p>
-              </div>
-
-              {/* Step 4 */}
-              <div
-                className="border rounded-xl p-5 transition-colors"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div
-                  className="w-9 h-9 rounded-lg border flex items-center justify-center font-bold text-sm mb-4"
-                  style={{
-                    background: 'var(--surface-hover)',
-                    borderColor: 'var(--border-primary)',
-                    color: 'var(--color-orange)',
-                  }}
-                >
-                  04
-                </div>
-                <h3 className="text-base font-bold mb-1.5" style={{ color: 'var(--text-primary)' }}>Track &amp; Validate</h3>
-                <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                  Log your study hours, monitor your readiness score growth over time, and build verified placement confidence.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
-        {/* ========================================================================= */}
-        {/* KEY CAPABILITIES */}
-        {/* ========================================================================= */}
-        <section
-          id="features"
-          className="w-full py-12 sm:py-16 border-b"
-          style={{ borderColor: 'var(--border-primary)' }}
-        >
-          <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 w-full">
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-2">
-              <Badge variant="amber">Core Capabilities</Badge>
-              <h2
-                className="text-2xl sm:text-3xl font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Designed for Engineering Excellence
-              </h2>
-              <p className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-                Systematic tools for engineering undergraduates to bridge the gap between coursework and industry recruitment.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {/* Feature 1 */}
-              <Card
-                title="Skill Assessments"
-                badge={<Badge variant="orange" size="sm">Evaluate</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--color-orange)] border border-[var(--border-primary)] flex-shrink-0">
-                    <Brain size={20} />
+        {/* FAQ */}
+        <section id="faq" className="bg-white border-t border-[#E5E9F2] py-16">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold tracking-tight text-center mb-8">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {FAQS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q} className="rounded-xl border border-[#E5E9F2] bg-[#F5F7FC] overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#172033]"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        size={16}
+                        className={`flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-sm text-[#475467] leading-relaxed">{item.a}</div>
+                    )}
                   </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Objective MCQ evaluations with varied difficulty tiers, timer enforcement, and immediate score calculation.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Feature 2 */}
-              <Card
-                title="Skill-Gap Analysis"
-                badge={<Badge variant="coral" size="sm">Diagnose</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--color-coral)] border border-[var(--border-primary)] flex-shrink-0">
-                    <Target size={20} />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Directly maps current scores against role specifications, categorizing deficiencies into none, small, medium, and critical levels.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Feature 3 */}
-              <Card
-                title="Readiness Scoring"
-                badge={<Badge variant="amber" size="sm">Quantify</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--color-amber)] border border-[var(--border-primary)] flex-shrink-0">
-                    <TrendingUp size={20} />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Calculates a weighted readiness percentage relative to required skill weights, providing a transparent readiness indicator.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Feature 4 */}
-              <Card
-                title="Actionable Guidance"
-                badge={<Badge variant="orange" size="sm">Prescribe</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--color-orange)] border border-[var(--border-primary)] flex-shrink-0">
-                    <Sparkles size={20} />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Automated rule-based prioritization delivers clear, actionable next steps—suggesting assessments and focal practice topics.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Feature 5 */}
-              <Card
-                title="Preparation Tracking"
-                badge={<Badge variant="amber" size="sm">Practice</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--color-amber)] border border-[var(--border-primary)] flex-shrink-0">
-                    <Clock size={20} />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    A private study activity logger to record practice hours, learning resources, and dates, building personal accountability.
-                  </p>
-                </div>
-              </Card>
-
-              {/* Feature 6 */}
-              <Card
-                title="Cohort Oversight"
-                badge={<Badge variant="neutral" size="sm">Faculty</Badge>}
-              >
-                <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-lg bg-[var(--surface-hover)] text-[var(--text-secondary)] border border-[var(--border-primary)] flex-shrink-0">
-                    <BarChart3 size={20} />
-                  </div>
-                  <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    Department mentors and placement officers monitor aggregate batch metrics, common deficiencies, and intervention candidates.
-                  </p>
-                </div>
-              </Card>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================================= */}
-        {/* CLOSING CALL TO ACTION */}
-        {/* ========================================================================= */}
-        <section
-          className="w-full py-12 sm:py-16 transition-colors"
-          style={{ background: 'var(--surface-elevated)' }}
-        >
-          <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 w-full text-center">
-            <div className="max-w-xl mx-auto space-y-4">
-              <Badge variant="orange">Ready to Benchmark?</Badge>
-              <h2
-                className="text-2xl sm:text-3xl font-bold tracking-tight"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Take The Guesswork Out of Campus Placement Preparation
-              </h2>
-              <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                Join engineering candidates using PlacementTracker to identify deficiencies, structure preparation, and succeed in technical interviews.
-              </p>
-
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <Link to="/register" className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" className="w-full sm:w-auto" icon={Sparkles}>
-                    Create Student Account
-                  </Button>
-                </Link>
-                <Link to="/login" className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                    Sign In
-                  </Button>
-                </Link>
-              </div>
+                );
+              })}
             </div>
           </div>
         </section>
       </main>
 
-      {/* ========================================================================= */}
-      {/* FOOTER */}
-      {/* ========================================================================= */}
-      <footer
-        className="border-t py-8 transition-colors"
-        style={{
-          background: 'var(--bg-app)',
-          borderColor: 'var(--border-primary)',
-          color: 'var(--text-muted)',
-        }}
-      >
-        <div className="max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 w-full">
-          <div
-            className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b"
-            style={{ borderColor: 'var(--border-primary)' }}
-          >
-            <div className="flex items-center gap-2.5">
-              <div
-                className="w-7 h-7 rounded-lg border flex items-center justify-center text-[var(--color-orange)]"
-                style={{
-                  background: 'var(--surface-hover)',
-                  borderColor: 'var(--border-primary)',
-                }}
-              >
-                <Sparkles size={14} />
-              </div>
-              <span className="font-bold text-base tracking-tight" style={{ color: 'var(--text-primary)' }}>
-                Placement<span className="text-[var(--color-orange)]">Tracker</span>
-              </span>
-            </div>
-
-            <nav className="flex flex-wrap items-center gap-6 text-xs" style={{ color: 'var(--text-secondary)' }}>
-              <Link to="/login" className="hover:text-[var(--color-orange)] transition-colors">
-                Student Sign In
-              </Link>
-              <Link to="/register" className="hover:text-[var(--color-orange)] transition-colors">
-                Student Registration
-              </Link>
-              <Link to="/login" className="hover:text-[var(--color-orange)] transition-colors">
-                Faculty Portal
-              </Link>
-            </nav>
-          </div>
-
-          <div
-            className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs gap-2"
-            style={{ color: 'var(--text-disabled)' }}
-          >
-            <p>
-              &copy; {new Date().getFullYear()} Smart Placement Readiness &amp; Skill Gap Tracker.
-            </p>
-            <p>
-              Engineered with Precision Diagnostic Design System.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter />
     </div>
   );
 };

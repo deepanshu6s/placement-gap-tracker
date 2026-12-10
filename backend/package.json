@@ -11,7 +11,9 @@
     "test:watch": "jest --watch",
     "migrate:create": "node-pg-migrate -m src/db/migrations create",
     "migrate:up": "node-pg-migrate -m src/db/migrations up",
-    "migrate:down": "node-pg-migrate -m src/db/migrations down"
+    "migrate:down": "node-pg-migrate -m src/db/migrations down",
+    "seed": "node src/db/seed.js",
+    "seed:demo": "node src/db/seeds/demo_seed.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",
@@ -23,6 +25,7 @@
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.0",
+    "multer": "^2.5.0",
     "node-pg-migrate": "^7.9.1",
     "pg": "^8.13.1",
     "zod": "^3.24.1"

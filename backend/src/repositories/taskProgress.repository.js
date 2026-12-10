@@ -1,6 +1,17 @@
 const { query } = require('../config/db');
 
 const TaskProgressRepository = {
+  async findByStudentId(studentId) {
+    const result = await query(
+      `SELECT id, student_id, skill_id, task_key, status, notes, time_spent_minutes, completed_at, created_at, updated_at
+       FROM student_task_progress
+       WHERE student_id = $1
+       ORDER BY updated_at DESC`,
+      [studentId]
+    );
+    return result.rows;
+  },
+
   /**
    * Get all task progress records for a student and skill.
    */

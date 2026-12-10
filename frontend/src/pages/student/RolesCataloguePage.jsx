@@ -66,8 +66,13 @@ export const RolesCataloguePage = () => {
 
   return (
     <PageWrapper
-      title="Industry Career Role Catalogue"
-      subtitle="Benchmark requirements and skill weightings configured for campus placement pathways"
+      title="Career Role Catalogue"
+      subtitle="Select your primary target role or compare two roles side-by-side without losing preparation history."
+      action={
+        <Link to="/student/roles/compare">
+          <Button variant="secondary" size="sm">Compare Two Roles</Button>
+        </Link>
+      }
     >
       <div className="space-y-6">
         {actionSuccess && (

@@ -152,7 +152,114 @@ const RecommendationService = {
 
   async dismiss(id, studentId) {
     return await RecommendationRepository.dismiss(id, studentId);
-  }
+  },
+
+  async getCoachInsights(studentId, roleId) {
+    if (!roleId) {
+      return {
+        insight_source: 'rule_based_engine',
+        target_role: null,
+        cards: [],
+        recommendations: [],
+      };
+    }
+
+    const GapService = require('./gap.service');
+    const EvidenceRepository = require('../repositories/evidence.repository');
+    const TaskProgressRepository = require('../repositories/taskProgress.repository');
+    const { getSkillContent } = require('../data/skillContent');
+
+    const [role, gaps, recommendations, evidences, taskRows] = await Promise.all([
+      RoleRepository.findById(roleId),
+      GapService.getStudentGaps(studentId, roleId),
+      this.getActiveRecommendations(studentId, roleId),
+      EvidenceRepository.findByStudent(studentId),
+      TaskProgressRepository.findByStudentId(studentId),
+    ]);
+
+    const confirmedGaps = gaps.filter((g) => g.skill_state === 'confirmed_gap');
+    const needsEvidence = gaps.filter((g) => g.skill_state === 'needs_more_evidence');
+    const topPriority = gaps[0] || null;
+    const importantSkills = [...gaps].sort((a, b) => (b.weight || 0) - (a.weight || 0)).slice(0, 3);
+    const evidenceSkillIds = new Set(evidences.map((e) => e.skill_id));
+    const missingEvidenceSkills = gaps.filter((g) => !evidenceSkillIds.has(g.skill_id)).slice(0, 3);
+    const inProgressTasks = taskRows.filter((t) => t.status === 'in_progress');
+
+    const topContent = topPriority ? getSkillContent(topPriority.skill_name, topPriority.skill_category) : null;
+
+    const cards = [
+      {
+        question: 'What should I study next?',
+        answer: topPriority
+          ? `Focus on ${topPriority.skill_name} (${topPriority.priority_reason}).`
+          : 'Select a target role to generate your study priority.',
+        action_url: topPriority ? `/student/skills/${topPriority.skill_id}` : '/student/roles',
+        action_label: topPriority ? `Open ${topPriority.skill_name}` : 'Select Role',
+      },
+      {
+        question: 'What is my biggest skill gap?',
+        answer:
+          confirmedGaps.length > 0
+            ? `${confirmedGaps[0].skill_name}: verified at ${confirmedGaps[0].current_score}% vs ${confirmedGaps[0].required_level}% target.`
+            : 'No confirmed diagnostic gaps yet—verify unassessed skills via quizzes.',
+        action_url: confirmedGaps[0] ? `/student/assessments/${confirmedGaps[0].skill_id}` : '/student/skill-gaps',
+        action_label: confirmedGaps[0] ? 'Retake Diagnostic' : 'View Gap Matrix',
+      },
+      {
+        question: 'Which skills are most important for my target role?',
+        answer:
+          importantSkills.length > 0
+            ? importantSkills.map((s) => `${s.skill_name} (weight ${s.weight}/5)`).join(', ')
+            : 'No role skills configured.',
+        action_url: '/student/roles',
+        action_label: 'Inspect Role Map',
+      },
+      {
+        question: 'Which quiz topics should I revise?',
+        answer:
+          confirmedGaps.length > 0
+            ? `Revise ${confirmedGaps.slice(0, 2).map((g) => g.skill_name).join(' and ')} using Weak Topic Practice.`
+            : needsEvidence.length > 0
+            ? `Take diagnostic quizzes for ${needsEvidence.slice(0, 2).map((g) => g.skill_name).join(' and ')}.`
+            : 'All target skills meet benchmarks—practice timed mock quizzes to stay sharp.',
+        action_url: '/student/assessments',
+        action_label: 'Open Quiz Center',
+      },
+      {
+        question: 'What practical project could demonstrate my top gap?',
+        answer: topContent?.miniChallenge
+          ? `${topContent.miniChallenge.title}: ${topContent.miniChallenge.description || topContent.miniChallenge.prompt || ''}`
+          : 'Build a small end-to-end project with automated tests and link it in your Evidence Portfolio.',
+        action_url: topPriority ? `/student/skills/${topPriority.skill_id}` : '/student/evidence',
+        action_label: 'View Mini Challenge',
+      },
+      {
+        question: 'What evidence am I missing?',
+        answer:
+          missingEvidenceSkills.length > 0
+            ? `No portfolio evidence attached yet for: ${missingEvidenceSkills.map((s) => s.skill_name).join(', ')}.`
+            : 'All target-role skills have at least one evidence item linked.',
+        action_url: '/student/evidence',
+        action_label: 'Open Portfolio',
+      },
+      {
+        question: 'Which roadmap tasks are currently in progress?',
+        answer:
+          inProgressTasks.length > 0
+            ? `You have ${inProgressTasks.length} task(s) marked In Progress.`
+            : 'No tasks currently in progress—start your top-priority skill module.',
+        action_url: '/student/roadmap',
+        action_label: 'Open Roadmap',
+      },
+    ];
+
+    return {
+      insight_source: 'rule_based_engine',
+      target_role: role ? { id: role.id, name: role.name } : null,
+      cards,
+      recommendations,
+    };
+  },
 };
 
 module.exports = RecommendationService;

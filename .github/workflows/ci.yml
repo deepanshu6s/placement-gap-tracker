@@ -1,58 +1,78 @@
-name: CI Pipeline
+name: PathPilot CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [master, main]
   pull_request:
-    branches: [main, develop]
+    branches: [master, main]
 
 jobs:
   backend-checks:
-    name: Backend Lint & Test
+    name: Backend Test Suite
     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_DB: placement_tracker
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres_password_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d placement_tracker"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
 
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: placement_tracker
+      DB_USER: postgres
+      DB_PASSWORD: postgres_password_dev
+      DATABASE_URL: postgresql://postgres:postgres_password_dev@localhost:5432/placement_tracker
+      JWT_SECRET: ci-test-jwt-secret-key-minimum-32-characters
+      REFRESH_TOKEN_SECRET: ci-test-refresh-secret-key-min-32-chars
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-          cache-dependency-path: 'backend/package-lock.json'
-
-      - name: Install Backend Dependencies
-        working-directory: ./backend
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
         run: npm ci
-
-      - name: Run Backend Tests
-        working-directory: ./backend
+      - name: Run migrations and seed
+        working-directory: backend
+        run: |
+          npm run migrate:up
+          npm run seed
+      - name: Run backend tests
+        working-directory: backend
         run: npm test
 
   frontend-checks:
-    name: Frontend Lint, Test & Build
+    name: Frontend Test & Build
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-          cache-dependency-path: 'frontend/package-lock.json'
-
-      - name: Install Frontend Dependencies
-        working-directory: ./frontend
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        working-directory: frontend
         run: npm ci
-
-      - name: Run Frontend Tests
-        working-directory: ./frontend
-        run: npm test
-
-      - name: Build Frontend Application
-        working-directory: ./frontend
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test -- --run
+      - name: Build production bundle
+        working-directory: frontend
         run: npm run build

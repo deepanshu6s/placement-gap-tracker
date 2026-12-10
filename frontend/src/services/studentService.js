@@ -27,5 +27,9 @@ export const roleService = {
   getRoleDetails: async (roleId) => {
     const response = await api.get(`/roles/${roleId}`);
     return response.data.data;
-  }
+  },
+  compareRoles: async (roleA, roleB) => {
+    const response = await api.get(`/roles/compare?roleA=${roleA}&roleB=${roleB}`);
+    return response.data.data;
+  },
 };

@@ -13,19 +13,20 @@ describe('Theme State Store & Persistence', () => {
     document.documentElement.className = '';
   });
 
-  it('initializes with dark theme as default', () => {
+  it('initializes with light theme as default', () => {
     const theme = useUiStore.getState().theme;
-    expect(theme).toBe('dark');
+    expect(theme).toBe('light');
   });
 
-  it('toggles theme to light and persists to localStorage and documentElement', () => {
+  it('toggles theme to dark and persists to localStorage and documentElement', () => {
+    useUiStore.getState().setTheme('light');
     useUiStore.getState().toggleTheme();
 
     const newTheme = useUiStore.getState().theme;
-    expect(newTheme).toBe('light');
-    expect(localStorage.getItem('pt-theme')).toBe('light');
-    expect(document.documentElement.classList.contains('light')).toBe(true);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    expect(newTheme).toBe('dark');
+    expect(localStorage.getItem('pt-theme')).toBe('dark');
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
   it('sets theme directly to dark and updates attributes', () => {

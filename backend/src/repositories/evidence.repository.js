@@ -14,6 +14,10 @@ const EvidenceRepository = {
     return result.rows[0];
   },
 
+  async findByStudentId(studentId) {
+    return this.findByStudent(studentId);
+  },
+
   /**
    * Get all evidence for a student, optionally filtered by skill or status.
    */

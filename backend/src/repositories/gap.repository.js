@@ -1,11 +1,21 @@
 const { query, pool } = require('../config/db');
 
 const GapRepository = {
-  // Upsert all skill gaps for a student/role
+  // Upsert all skill gaps for a student/role and prune removed skills
   async upsertSkillGaps(studentId, roleId, gaps) {
     const client = await pool.connect();
     try {
       await client.query('BEGIN');
+      const skillIds = gaps.map((g) => g.skill_id);
+      if (skillIds.length > 0) {
+        await client.query(
+          'DELETE FROM skill_gaps WHERE student_id = $1 AND role_id = $2 AND NOT (skill_id = ANY($3::uuid[]))',
+          [studentId, roleId, skillIds]
+        );
+      } else {
+        await client.query('DELETE FROM skill_gaps WHERE student_id = $1 AND role_id = $2', [studentId, roleId]);
+      }
+
       for (const gap of gaps) {
         await client.query(
           `INSERT INTO skill_gaps

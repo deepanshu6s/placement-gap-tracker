@@ -1,51 +1,31 @@
 import React from 'react';
-import { Outlet, Link } from 'react-router-dom';
-import { Sparkles } from 'lucide-react';
-import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { Link, Outlet } from 'react-router-dom';
+import { Compass } from 'lucide-react';
 
 export const AuthLayout = () => {
   return (
-    <div
-      className="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 selection:bg-[#FF6A2A]/20"
-      style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}
-    >
-      {/* Theme toggle — top-right */}
-      <div className="absolute top-4 right-4">
-        <ThemeToggle />
-      </div>
-
-      <div className="w-full max-w-md relative z-10">
-        <div className="text-center mb-6">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2.5 text-2xl font-bold tracking-tight hover:text-[var(--color-orange)] transition-colors group"
-            style={{ color: 'var(--text-primary)' }}
-          >
-            <div
-              className="w-9 h-9 rounded-lg flex items-center justify-center transition-colors"
-              style={{
-                background: 'var(--surface-hover)',
-                border: '1px solid var(--border-active)',
-                color: 'var(--color-orange)',
-              }}
-            >
-              <Sparkles size={18} />
-            </div>
-            <span>
-              Placement<span style={{ color: 'var(--color-orange)' }}>Tracker</span>
-            </span>
+    <div className="min-h-screen flex flex-col bg-[#F5F7FC]">
+      <header className="h-16 px-4 sm:px-8 flex items-center justify-between border-b border-[#E5E9F2] bg-white">
+        <Link to="/" className="flex items-center gap-2.5 text-[#101828] font-bold text-lg tracking-tight">
+          <span className="w-8 h-8 rounded-lg bg-[#6658E8] flex items-center justify-center">
+            <Compass size={18} className="text-white" aria-hidden="true" />
+          </span>
+          <span>PathPilot</span>
+        </Link>
+        <div className="flex items-center gap-4 text-sm font-medium">
+          <Link to="/explore-roles" className="text-[#475467] hover:text-[#101828]">
+            Explore Roles
           </Link>
-          <p className="text-xs sm:text-sm mt-1.5" style={{ color: 'var(--text-secondary)' }}>
-            Smart Placement Readiness &amp; Skill Gap Platform
-          </p>
+          <Link to="/how-it-works" className="text-[#475467] hover:text-[#101828] hidden sm:inline">
+            How It Works
+          </Link>
         </div>
-
-        <Outlet />
-
-        <div className="text-center mt-6 text-xs" style={{ color: 'var(--text-muted)' }}>
-          &copy; {new Date().getFullYear()} PlacementTracker. All rights reserved.
+      </header>
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <div className="w-full max-w-md">
+          <Outlet />
         </div>
-      </div>
+      </main>
     </div>
   );
 };

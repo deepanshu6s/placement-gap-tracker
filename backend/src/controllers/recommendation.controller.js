@@ -14,6 +14,16 @@ const RecommendationController = {
     }
   },
 
+  async getCoachInsights(req, res, next) {
+    try {
+      const roleId = req.query.roleId || req.user.targetRoleId;
+      const insights = await RecommendationService.getCoachInsights(req.user.studentProfileId, roleId);
+      return successResponse(res, insights);
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async dismiss(req, res, next) {
     try {
       const result = await RecommendationService.dismiss(req.params.id, req.user.studentProfileId);

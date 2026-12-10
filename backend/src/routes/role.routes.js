@@ -7,15 +7,15 @@ const authorize = require('../middleware/authorize');
 
 const router = express.Router();
 
-router.use(authenticate);
-
-// Publicly readable by authenticated users
+// Publicly readable for Career Roles Explorer & Role Comparison
 router.get('/', RoleController.getAll);
+router.get('/compare', RoleController.compare);
 router.get('/:id', RoleController.getById);
 router.get('/:id/requirements', RoleController.getRequirements);
 
-// Write ops restricted to faculty/admin
-router.use(authorize(['faculty', 'admin']));
+// Protected management ops
+router.use(authenticate);
+router.use(authorize(['admin']));
 router.post('/', validateRequest(roleSchema), RoleController.create);
 router.put('/:id', validateRequest(roleSchema), RoleController.update);
 router.delete('/:id', RoleController.deactivate); // Maps to deactivate

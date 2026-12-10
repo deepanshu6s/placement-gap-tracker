@@ -22,6 +22,20 @@ const RoleController = {
     }
   },
 
+  async compare(req, res, next) {
+    try {
+      const { roleA, roleB } = req.query;
+      if (!roleA || !roleB) {
+        return errorResponse(res, 400, 'VALIDATION_ERROR', 'Both roleA and roleB query parameters are required');
+      }
+      const comparison = await RoleService.compareRoles(roleA, roleB);
+      return successResponse(res, comparison);
+    } catch (err) {
+      if (err.message === 'Role not found') return errorResponse(res, 404, 'NOT_FOUND', err.message);
+      next(err);
+    }
+  },
+
   async create(req, res, next) {
     try {
       const role = await RoleService.createRole(req.body, req.user.userId);

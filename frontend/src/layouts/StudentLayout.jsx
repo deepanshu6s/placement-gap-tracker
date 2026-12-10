@@ -1,35 +1,20 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Outlet } from 'react-router-dom';
-import { Navbar } from '../components/layout/Navbar';
 import { Sidebar } from '../components/layout/Sidebar';
-import { OnboardingOverlay } from '../components/ui/OnboardingOverlay';
-import { useUiStore } from '../store/uiStore';
-import { useAuthStore } from '../store/authStore';
+import { Navbar } from '../components/layout/Navbar';
+import { ToastContainer } from '../components/ui/ToastContainer';
 
 export const StudentLayout = () => {
-  const { checkAndShowOnboarding } = useUiStore();
-  const user = useAuthStore((state) => state.user);
-
-  // Check on mount — shows onboarding if user has never seen it
-  useEffect(() => {
-    checkAndShowOnboarding(user?.id);
-  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
   return (
-    <div
-      className="min-h-screen flex flex-col selection:bg-[#FF6A2A]/20 selection:text-[var(--color-orange)]"
-      style={{ background: 'var(--bg-app)', color: 'var(--text-primary)' }}
-    >
-      <Navbar />
-      <div className="flex-1 flex overflow-hidden">
-        <Sidebar role="student" />
-        <div className="flex-1 overflow-y-auto min-w-0" style={{ background: 'var(--bg-app)' }}>
+    <div className="min-h-screen flex bg-[var(--bg-app)] text-[var(--text-primary)]">
+      <Sidebar />
+      <div className="flex-1 flex flex-col min-w-0">
+        <Navbar />
+        <main className="flex-1 min-w-0">
           <Outlet />
-        </div>
+        </main>
       </div>
-
-      {/* First-time onboarding overlay */}
-      <OnboardingOverlay />
+      <ToastContainer />
     </div>
   );
 };

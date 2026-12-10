@@ -1,214 +1,89 @@
-# Smart Placement Readiness & Skill Gap Tracker
+# PathPilot — Placement Readiness & Skill Gap Platform
 
-> An intelligent, data-driven web platform that helps undergraduate students measure their campus placement readiness, diagnose skill gaps against target career roles, track structured preparation, and receive personalized recommendations.
+> **Know your gaps. Build your path. Get placement-ready.**
 
-[![CI Pipeline](https://github.com/capstone-team/placement-tracker/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
-[![Stack](https://img.shields.io/badge/Stack-PERN-blue.svg)](docs/architecture_spec_v1_1.md)
-[![Phase](<https://img.shields.io/badge/Phase-Phase%201%20(Foundation)-green.svg>)](docs/DEVELOPMENT_PLAN.md)
+PathPilot is a student-first placement preparation and career-readiness platform built on the PERN stack (PostgreSQL 15, Express 4, React 18 + Vite, Node.js). It connects resume parsing, target career role benchmarks, diagnostic assessments, 3-state skill-gap analysis, personalized roadmaps, DSA practice, study planning, portfolio evidence, interview preparation, and application tracking into one coherent workflow.
 
 ---
 
-## 1. Project Overview & Core Workflow
+## Core Modules
 
-The **Smart Placement Readiness & Skill Gap Tracker** empowers students preparing for competitive placement drives through a closed-loop diagnostic and learning cycle:
-
-```text
-Assess ──▶ Analyze ──▶ Identify Gap ──▶ Recommend ──▶ Practice ──▶ Reassess ──▶ Measure Improvement
-```
-
-1. **Assess**: Students complete timed, difficulty-balanced MCQ assessments per skill.
-2. **Analyze & Identify Gap**: Evaluates current proficiency against role-specific requirements, calculating clear gap categories (`none`, `small`, `medium`, `critical`).
-3. **Readiness Score**: Generates a deterministic, role-relative composite readiness score (0–100%) normalized to target industry expectations.
-4. **Recommend**: A deterministic rule engine prescribes top-priority actionable steps (max 10 active recommendations).
-5. **Practice**: Students log study sessions, mock tests, and practice hours.
-6. **Reassess & Improve**: Retaking assessments refreshes the gap analysis and reflects measurable growth over time.
-7. **Faculty & TPO Analytics**: Grants faculty and placement officers aggregate cohort health diagnostics and targeted intervention lists for students needing academic support.
+- **Public Website**: Landing page, How It Works, and Career Roles Explorer (`/`, `/how-it-works`, `/explore-roles`).
+- **Resume-First Onboarding**: Secure PDF/DOCX/TXT upload with magic-byte validation, editable review, target role selection, and 5-level baseline skill review.
+- **Career Roles & Role Comparison**: 11+ technical career roles with normalized skill requirements and side-by-side role overlap comparison.
+- **3-State Skill-Gap Analysis**: Separates **Confirmed Gaps**, **Needs More Evidence**, and **Requirement Met** with transparent central priority calculation.
+- **Quiz & Assessment Center**: Practice Mode (instant feedback), Timed Assessment (authoritative server timer), Diagnostic Assessment, and Weak-Topic Practice with question-ownership and duplicate-submission validation.
+- **DSA Practice Studio**: 17 core DSA topics, curated & custom problem logs, complexity notes, confidence ratings, and revision tracking (kept separate from role readiness scoring).
+- **Personalized Learning Roadmap & Career Coach**: Dependency-ordered roadmap tasks connected to a single central rule-based recommendation engine.
+- **Study Planner**: Weekly study hour targets, interactive 7-day calendar, session logging, and preparation streak tracking.
+- **Projects & Evidence Portfolio**: Canonical evidence categories distinguishing external links, uploaded files, and self-reported work.
+- **Technical Interview Prep & Application Tracker**: Categorized interview Q&A bank, mock interview tracker, STAR behavioral builder, and placement application pipeline.
+- **Progress Analytics**: Real Recharts visualizations backed by persisted PostgreSQL records.
 
 ---
 
-## 2. Technology Stack
+## Windows PowerShell Startup Commands
 
-Built using the production-grade **PERN** stack:
-
-| Component        | Technology                                     | Rationale                                                                      |
-| ---------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| **Frontend**     | React 18, Vite                                 | Fast build times, modular component hierarchy                                  |
-| **Styling**      | Tailwind CSS                                   | Utility-first styling with modern, premium dark/light design system            |
-| **Routing**      | React Router DOM v6                            | Declarative client-side routing with role-based route guards                   |
-| **Server State** | TanStack React Query v5                        | Automatic caching, stale-while-revalidate, query deduplication                 |
-| **Client State** | Zustand                                        | Lightweight, unopinionated auth session and UI state                           |
-| **Charts**       | Recharts                                       | Composable React SVG charting for gauges, radars, and histograms               |
-| **Backend**      | Node.js, Express.js                            | Strict 4-tier layered architecture (Route → Controller → Service → Repository) |
-| **Database**     | PostgreSQL 15                                  | Relational ACID guarantees, 3NF schema, partial unique constraints             |
-| **Validation**   | Zod                                            | Comprehensive runtime input and environment variable validation                |
-| **Security**     | Helmet, CORS, bcrypt, express-rate-limit       | Strict security headers, rate limiting, and salted password hashing            |
-| **Migrations**   | node-pg-migrate                                | Version-controlled, reproducible SQL database migrations                       |
-| **Testing**      | Jest, Supertest, Vitest, React Testing Library | Unit, integration, and component testing suites                                |
-| **DevOps**       | Docker Compose                                 | Reproducible local PostgreSQL containerization                                 |
-
----
-
-## 3. Monorepo Structure
-
-```text
-capston/
-├── .github/                   # GitHub Actions CI pipeline and CODEOWNERS
-│   ├── workflows/ci.yml
-│   └── CODEOWNERS
-├── backend/                   # Express.js REST API
-│   ├── src/
-│   │   ├── config/            # DB pool and Zod env validation
-│   │   ├── db/                # Migrations, seeds, and migration runner
-│   │   ├── middleware/        # Auth stub, rate limiter, logger, error handler
-│   │   ├── routes/            # Route definitions
-│   │   ├── controllers/       # HTTP request handlers
-│   │   ├── services/          # Pure business logic
-│   │   ├── repositories/      # Parameterized SQL data access
-│   │   ├── validators/        # Zod validation schemas
-│   │   ├── utils/             # Standard response and logging utilities
-│   │   ├── app.js             # Express application factory
-│   │   └── index.js           # Server entry point
-│   ├── tests/                 # Unit and integration test suites
-│   ├── Dockerfile             # Container configuration
-│   └── package.json
-├── frontend/                  # React + Vite Single Page Application
-│   ├── src/
-│   │   ├── components/        # Shared UI primitives (Button, Card, Badge, etc.)
-│   │   ├── features/          # Feature-aligned modules (auth, profile, assessment, etc.)
-│   │   ├── layouts/           # AuthLayout, StudentLayout, FacultyLayout
-│   │   ├── pages/             # Route page views
-│   │   ├── routes/            # Route tree and guards
-│   │   ├── services/          # Axios API client modules
-│   │   ├── store/             # Zustand global state stores
-│   │   ├── App.jsx            # QueryClient and router provider root
-│   │   ├── index.css          # Tailwind CSS directives
-│   │   └── main.jsx           # Vite application entry
-│   └── package.json
-├── docs/                      # Architectural specifications and team guides
-│   ├── architecture_spec_v1_1.md
-│   ├── architecture_review.md
-│   ├── DEVELOPMENT_PLAN.md
-│   ├── DATABASE_GUIDE.md
-│   ├── API_GUIDE.md
-│   ├── GIT_WORKFLOW.md
-│   └── TEAM_OWNERSHIP.md
-├── API_CONTRACTS.md           # Master team API contract registry
-├── CONTRIBUTING.md            # Git flow and contribution standards
-├── DECISIONS.md               # Architecture Decision Records (ADRs)
-├── docker-compose.yml         # Local development PostgreSQL 15 service
-├── package.json               # Monorepo workspace runner scripts
-└── README.md
-```
-
----
-
-## 4. Current Phase: Phase 1 — Project Foundation
-
-> [!IMPORTANT]
-> The project has completed architectural design (**Phase 0**) and established the **Phase 1 Project Foundation**.  
-> Core functional features (Authentication, Assessments, Dashboard, Scoring, Recommendations, and Analytics) are **PLANNED** for implementation in Phase 2 through Phase 8.
-
----
-
-## 5. Prerequisites
-
-- **Node.js**: v18.0.0 or higher (v20+ recommended)
-- **npm**: v9.0.0 or higher
-- **Docker & Docker Compose**: For local PostgreSQL 15 database container (or a local PostgreSQL server)
-- **Git**: v2.30+
-
----
-
-## 6. Local Setup & Quickstart
-
-### Step 1: Clone and Configure Environment
-
-```bash
-# Clone the repository
-git clone https://github.com/capstone-team/placement-tracker.git
-cd placement-tracker
-
-# Copy environment variable templates
-cp .env.example .env
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-```
-
-### Step 2: Start Local PostgreSQL (Docker)
-
-```bash
-# Start PostgreSQL 15 container in background
+### 1. Start PostgreSQL
+```powershell
 docker compose up -d postgres
-
-# Verify PostgreSQL is running and healthy
-docker compose ps
 ```
 
-### Step 3: Install Dependencies
+### 2. Configure Backend Environment
+Copy `backend/.env.example` to `backend/.env` and set strong random 64-character hex values for `JWT_SECRET` and `REFRESH_TOKEN_SECRET` (rotate any previously committed development secrets).
 
-```bash
-# Install backend dependencies
+### 3. Install, Migrate & Seed
+```powershell
 cd backend
 npm install
-cd ..
+npm run migrate:up
+npm run seed
+```
 
-# Install frontend dependencies
+Optional development-only demo student (set `DEMO_STUDENT_EMAIL` and `DEMO_STUDENT_PASSWORD` in `backend/.env` first):
+```powershell
+npm run seed:demo
+```
+
+### 4. Run Backend & Frontend
+```powershell
+# Terminal 1 (Backend on http://localhost:5000)
+cd backend
+npm run dev
+
+# Terminal 2 (Frontend on http://localhost:5173)
 cd frontend
 npm install
-cd ..
-```
-
-### Step 4: Run Application in Development Mode
-
-In separate terminal windows:
-
-```bash
-# Terminal 1: Start Backend API (runs on http://localhost:5000)
-npm run dev:backend
-
-# Terminal 2: Start Frontend Client (runs on http://localhost:5173)
-npm run dev:frontend
+npm run dev
 ```
 
 ---
 
-## 7. Testing & Verification
+## Testing & Verification
 
-Run the test suites across both workspace projects:
+```powershell
+# Backend unit tests
+cd backend
+npx jest tests/unit
 
-```bash
-# Run backend tests (Health endpoint, app initialization)
-npm run test:backend
-
-# Run frontend tests (Component rendering, router provider)
-npm run test:frontend
-
-# Run all test suites
+# Backend full test suite (requires PostgreSQL running on port 5432)
 npm test
+
+# Frontend test suite & production build
+cd frontend
+npm test -- --run
+npm run build
 ```
 
 ---
 
-## 8. Five-Member Team Ownership
+## Live Demonstration Flow
 
-| Member       | Focus Modules                                                        | Key Deliverables                                                        |
-| ------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| **Member 1** | M01 (Auth), M02 (Profile)                                            | JWT auth, password security, student & faculty profiles, Day 1 stubs    |
-| **Member 2** | M06 (Questions), M07 (Assessment), M08 (Scoring)                     | Question bank, assessment session generation, timer & scoring           |
-| **Member 3** | M03 (Roles), M04 (Skills), M05 (Mapping), M09 (Gap), M10 (Readiness) | Roles catalogue, skills taxonomy, gap analysis, readiness ratio formula |
-| **Member 4** | M11 (Preparation), M12 (Recommendations)                             | Activity logger, rule-based recommendation engine (max 10 cap)          |
-| **Member 5** | M13 (Student Analytics), M14 (Faculty Analytics), Shared UI          | Recharts charts, cohort analytics, intervention list, UI library        |
-
-For full details, review [`docs/TEAM_OWNERSHIP.md`](docs/TEAM_OWNERSHIP.md).
-
----
-
-## 9. Collaboration & Git Workflow
-
-- **`main`**: Protected production branch.
-- **`develop`**: Protected active integration branch.
-- **`feature/*`**: Individual feature branches merged into `develop` via PRs with **Squash and Merge**.
-- **Commits**: Follow Conventional Commits format (`feat(scope): message`, `fix(scope): message`).
-- **Database Migrations**: Require PR titled `db/<NNN>-<desc>` with 2 approvals and a 24-hour review hold.
-
-For guidelines, review [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/GIT_WORKFLOW.md`](docs/GIT_WORKFLOW.md).
+1. Open the PathPilot landing page (`/`) and explore Career Roles (`/explore-roles`).
+2. Sign in with the demo student account (or register and complete Resume-First Onboarding).
+3. Inspect the Student Dashboard (`/student`) showing Target Role, Readiness %, 3-State Gap summary, and Weekly Study Target.
+4. Open **Skill Gap Analysis** (`/student/skill-gaps`) to inspect Confirmed Gaps vs. Needs More Evidence and priority explanations.
+5. Open **Quiz Center** (`/student/assessments`), complete a quiz, and inspect topic/difficulty analytics and explanations.
+6. Open **Learning Roadmap** (`/student/roadmap`) and update a skill task in the **Skill Workspace**.
+7. Add an entry in **Projects & Evidence** (`/student/evidence`).
+8. Review **Progress Analytics** (`/student/analytics`), **DSA Studio** (`/student/dsa`), **Interview Prep** (`/student/interview-prep`), and **Application Tracker** (`/student/applications`).

@@ -15,7 +15,24 @@ const updateTargetRoleSchema = z.object({
   target_role_id: z.string().uuid('Valid target_role_id UUID is required'),
 });
 
+const resumeReviewSchema = z.object({
+  full_name: z.string().max(150).optional().default(''),
+  email: z.string().max(255).optional().default(''),
+  phone: z.string().max(50).optional().default(''),
+  degree: z.string().max(100).optional().default(''),
+  branch: z.string().max(100).optional().default(''),
+  graduation_year: z.number().int().min(2000).max(2100).nullable().optional(),
+  programming_languages: z.array(z.string()).optional().default([]),
+  technical_skills: z.array(z.string()).optional().default([]),
+  frameworks: z.array(z.string()).optional().default([]),
+  tools: z.array(z.string()).optional().default([]),
+  projects: z.array(z.any()).optional().default([]),
+  certifications: z.array(z.any()).optional().default([]),
+  experience: z.array(z.any()).optional().default([]),
+});
+
 module.exports = {
   studentProfileSchema,
   updateTargetRoleSchema,
+  resumeReviewSchema,
 };

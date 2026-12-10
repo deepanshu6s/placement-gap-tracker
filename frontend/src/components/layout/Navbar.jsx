@@ -1,234 +1,175 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Badge } from '../ui/Badge';
-import { Button } from '../ui/Button';
-import { ThemeToggle } from '../ui/ThemeToggle';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Bell, LogOut, User, Settings, ChevronRight, Sun, Moon } from 'lucide-react';
 import { useAuthStore } from '../../store/authStore';
 import { useUiStore } from '../../store/uiStore';
 import { authService } from '../../services/authService';
-import {
-  Sparkles,
-  Menu,
-  X,
-  LogOut,
-} from 'lucide-react';
+
+const ROUTE_LABELS = {
+  student: 'Overview',
+  roles: 'Career Roles',
+  'roles/compare': 'Compare Roles',
+  'skill-gaps': 'Skill Gap Analysis',
+  skills: 'Skill Detail',
+  assessments: 'Quiz Center',
+  dsa: 'DSA Practice',
+  roadmap: 'Learning Roadmap',
+  planner: 'Study Planner',
+  evidence: 'Projects & Evidence',
+  'interview-prep': 'Interview Prep',
+  applications: 'Application Tracker',
+  analytics: 'Progress Analytics',
+  coach: 'Career Coach',
+  profile: 'My Profile',
+  'profile-setup': 'Onboarding',
+  'skill-baseline': 'Skill Baseline',
+  settings: 'Settings',
+  preparation: 'Study Log',
+};
 
 export const Navbar = () => {
-  const { isAuthenticated, user, clearAuth } = useAuthStore();
-  const { toggleSidebar } = useUiStore();
-  const navigate = useNavigate();
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
+  const toggleSidebar = useUiStore((s) => s.toggleSidebar);
+  const theme = useUiStore((s) => s.theme);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+
+  const segments = location.pathname.split('/').filter(Boolean);
+  const currentKey = segments[1] || 'student';
+  const currentLabel = ROUTE_LABELS[currentKey] || 'Workspace';
 
   const handleLogout = async () => {
     try {
       await authService.logout();
-    } catch (err) {
-      console.warn('Logout warning', err);
+    } catch {
+      // clear local auth regardless
     } finally {
       clearAuth();
-      localStorage.removeItem('refreshToken');
-      navigate('/login');
+      navigate('/login', { replace: true });
     }
   };
 
-  const isPublicPage = location.pathname === '/' || !isAuthenticated;
-
   return (
-    <header
-      className="sticky top-0 z-40 w-full border-b transition-colors"
-      style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-primary)' }}
-    >
-      <div
-        className={`w-full ${
-          isPublicPage ? 'max-w-[1560px] mx-auto px-4 sm:px-6 lg:px-8' : 'px-4 sm:px-6'
-        } h-16 flex items-center justify-between`}
-      >
-        {/* Left: Brand & Mobile Sidebar Toggle */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          {isAuthenticated && (
-            <button
-              onClick={toggleSidebar}
-              className="lg:hidden p-2 rounded-lg transition-colors focus:outline-none"
-              style={{ color: 'var(--text-secondary)' }}
-              aria-label="Toggle navigation drawer"
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'var(--text-secondary)'; }}
-            >
-              <Menu size={20} />
-            </button>
-          )}
+    <header className="sticky top-0 z-30 h-16 bg-[var(--surface-card)]/95 backdrop-blur border-b border-[var(--border-primary)] px-4 sm:px-6 flex items-center justify-between gap-4">
+      {/* Left: mobile menu + breadcrumbs */}
+      <div className="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label="Open navigation menu"
+          className="lg:hidden p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-hover)]"
+        >
+          <Menu size={20} />
+        </button>
 
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm truncate">
           <Link
-            to={isAuthenticated ? (user?.role === 'faculty' ? '/faculty' : '/student') : '/'}
-            className="flex items-center gap-2.5 group focus:outline-none"
+            to="/student"
+            className="text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium hidden sm:inline"
           >
-            <div
-              className="w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
-              style={{
-                background: 'var(--surface-hover)',
-                border: '1px solid var(--border-active)',
-                color: 'var(--color-orange)',
-              }}
-            >
-              <Sparkles size={16} />
-            </div>
-            <div className="flex flex-col">
-              <span
-                className="font-bold text-base sm:text-lg tracking-tight leading-tight transition-colors group-hover:text-[var(--color-orange)]"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                Placement<span style={{ color: 'var(--color-orange)' }}>Tracker</span>
-              </span>
-              <span
-                className="text-[10px] hidden sm:block tracking-wider uppercase font-semibold"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                Readiness &amp; Skill Gap Platform
-              </span>
-            </div>
+            PathPilot
           </Link>
-        </div>
+          <ChevronRight size={14} className="text-[var(--text-muted)] hidden sm:inline flex-shrink-0" aria-hidden="true" />
+          <span className="font-semibold text-[var(--text-primary)] truncate">{currentLabel}</span>
+        </nav>
+      </div>
 
-        {/* Center: Desktop Navigation on Public Page */}
-        <div className="hidden md:flex items-center gap-6">
-          {isPublicPage && !isAuthenticated ? (
-            <nav className="flex items-center gap-6 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-              <a
-                href="#workflow"
-                className="transition-colors hover:text-[var(--color-orange)]"
-              >
-                How It Works
-              </a>
-              <a
-                href="#features"
-                className="transition-colors hover:text-[var(--color-orange)]"
-              >
-                Key Features
-              </a>
-            </nav>
-          ) : null}
-        </div>
+      {/* Right: theme toggle, notifications, user menu */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] transition-colors"
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
 
-        {/* Right: Actions / Auth State */}
-        <div className="flex items-center gap-2.5">
-          {/* Theme Toggle — always visible */}
-          <ThemeToggle />
-
-          {isAuthenticated ? (
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* User chip */}
-              <div
-                className="flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-lg border"
-                style={{ background: 'var(--surface-card)', borderColor: 'var(--border-primary)' }}
-              >
-                <div
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-xs font-bold"
-                  style={{ background: 'var(--surface-hover)', border: '1px solid var(--border-primary)', color: 'var(--color-orange)' }}
-                >
-                  {user?.email?.charAt(0).toUpperCase() || 'U'}
-                </div>
-                <div className="hidden sm:flex flex-col text-left">
-                  <span
-                    className="text-xs font-semibold truncate max-w-[130px] md:max-w-[180px]"
-                    style={{ color: 'var(--text-primary)' }}
-                    title={user?.email}
-                  >
-                    {user?.email}
-                  </span>
-                  <span className="text-[10px] capitalize" style={{ color: 'var(--text-muted)' }}>
-                    {user?.role}
-                  </span>
-                </div>
-                <Badge variant={user?.role === 'faculty' ? 'amber' : 'orange'} size="sm">
-                  {user?.role}
-                </Badge>
-              </div>
-
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleLogout}
-                className="border"
-                style={{ color: 'var(--color-coral)', borderColor: 'var(--border-primary)' }}
-                icon={LogOut}
-              >
-                <span className="hidden sm:inline">Logout</span>
-              </Button>
-            </div>
-          ) : (
-            <div className="hidden sm:flex items-center gap-2.5">
-              <Link to="/login">
-                <Button variant="ghost" size="sm">
-                  Sign In
-                </Button>
-              </Link>
-              <Link to="/register">
-                <Button variant="primary" size="sm">
-                  Get Started
-                </Button>
-              </Link>
+        {/* Notifications */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setNotifOpen((o) => !o);
+              setMenuOpen(false);
+            }}
+            aria-label="Toggle notifications"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] relative"
+          >
+            <Bell size={18} />
+          </button>
+          {notifOpen && (
+            <div className="absolute right-0 mt-2 w-72 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-card)] shadow-elevated p-4 z-40">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">
+                Preparation Reminders
+              </p>
+              <ul className="space-y-2 text-xs text-[var(--text-secondary)]">
+                <li className="p-2 rounded-lg bg-[var(--surface-subtle)]">
+                  Complete diagnostic quizzes for unassessed target-role skills to unlock accurate gap insights.
+                </li>
+                <li className="p-2 rounded-lg bg-[var(--surface-subtle)]">
+                  Log your study sessions in the Study Planner to maintain your weekly streak.
+                </li>
+              </ul>
             </div>
           )}
+        </div>
 
-          {/* Mobile hamburger for public links */}
-          {isPublicPage && !isAuthenticated && (
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 rounded-lg transition-colors"
-              style={{ color: 'var(--text-secondary)' }}
-              aria-label="Toggle mobile menu"
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-            >
-              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
+        {/* User profile menu */}
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen((o) => !o);
+              setNotifOpen(false);
+            }}
+            aria-label="Open user menu"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+          >
+            <span className="w-7 h-7 rounded-full bg-[#6658E8] text-white text-xs font-bold flex items-center justify-center">
+              {(user?.email?.[0] || 'S').toUpperCase()}
+            </span>
+            <span className="hidden md:block text-xs font-medium text-[var(--text-primary)] max-w-[140px] truncate">
+              {user?.email || 'Student'}
+            </span>
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-56 rounded-xl border border-[var(--border-primary)] bg-[var(--surface-card)] shadow-elevated py-1.5 z-40">
+              <div className="px-3.5 py-2 border-b border-[var(--border-primary)]">
+                <p className="text-xs font-semibold text-[var(--text-primary)] truncate">{user?.email}</p>
+                <p className="text-[11px] text-[var(--text-muted)]">Student Account</p>
+              </div>
+              <Link
+                to="/student/profile"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+              >
+                <User size={15} /> My Profile
+              </Link>
+              <Link
+                to="/student/settings"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+              >
+                <Settings size={15} /> Settings
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#E5484D] hover:bg-[#E5484D]/10 text-left"
+              >
+                <LogOut size={15} /> Sign Out
+              </button>
+            </div>
           )}
         </div>
       </div>
-
-      {/* Mobile Menu Dropdown for Public Page */}
-      {isPublicPage && !isAuthenticated && mobileMenuOpen && (
-        <div
-          className="md:hidden border-t px-4 py-4 space-y-3 animate-fade-in"
-          style={{ background: 'var(--surface-elevated)', borderColor: 'var(--border-primary)' }}
-        >
-          <nav className="flex flex-col space-y-2 text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>
-            <a
-              href="#workflow"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg transition-colors hover:text-[var(--color-orange)]"
-              style={{ color: 'inherit' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-            >
-              How It Works
-            </a>
-            <a
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-lg transition-colors hover:text-[var(--color-orange)]"
-              style={{ color: 'inherit' }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--surface-hover)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-            >
-              Key Features
-            </a>
-          </nav>
-          <div className="pt-3 border-t flex flex-col gap-2" style={{ borderColor: 'var(--border-primary)' }}>
-            <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="secondary" size="md" className="w-full">
-                Sign In
-              </Button>
-            </Link>
-            <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
-              <Button variant="primary" size="md" className="w-full">
-                Create Account
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
     </header>
   );
 };

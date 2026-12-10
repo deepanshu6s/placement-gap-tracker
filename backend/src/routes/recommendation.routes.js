@@ -11,6 +11,7 @@ router.use(authorize('student'));
 router.use(ensureStudentProfile);
 
 router.get('/me', RecommendationController.getMyRecommendations);
+router.get('/coach', RecommendationController.getCoachInsights);
 router.post('/generate', RecommendationController.generate);
 router.post('/:id/dismiss', RecommendationController.dismiss);
 

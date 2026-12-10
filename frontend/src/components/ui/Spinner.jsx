@@ -10,7 +10,7 @@ export const Spinner = ({ size = 'md', className = '' }) => {
 
   return (
     <div
-      className={`inline-block animate-spin rounded-full border-[#34271F] border-t-[#FF6A2A] ${sizes[size] || sizes.md} ${className}`}
+      className={`inline-block animate-spin rounded-full border-[#E5E9F2] border-t-[#6658E8] ${sizes[size] || sizes.md} ${className}`}
       role="status"
       aria-label="Loading"
     />
