@@ -245,8 +245,17 @@ export const ProfileSetupPage = () => {
       if (existingProfile) {
         await studentService.updateProfile(payload);
       } else {
-        const created = await studentService.setupProfile(payload);
-        setExistingProfile(created);
+        try {
+          const created = await studentService.setupProfile(payload);
+          setExistingProfile(created);
+        } catch (setupErr) {
+          if (setupErr.response?.data?.error?.message?.includes('already exists')) {
+            const updated = await studentService.updateProfile(payload);
+            setExistingProfile(updated);
+          } else {
+            throw setupErr;
+          }
+        }
       }
 
       const roleDetail = await roleService.getRoleDetails(profileForm.target_role_id);

@@ -45,13 +45,8 @@ export const RegisterPage = () => {
       // 1. Create account
       await authService.register(email.trim(), password);
 
-      // 2. Automatically log in to establish authenticated session
+      // 2. Automatically log in to establish authenticated session (httpOnly cookie)
       const loginData = await authService.login(email.trim(), password);
-
-      if (loginData.refreshToken) {
-        localStorage.setItem('refreshToken', loginData.refreshToken);
-      }
-
       const token = loginData.accessToken || loginData.token;
       setAuth(loginData.user, token);
 
@@ -59,14 +54,16 @@ export const RegisterPage = () => {
       navigate('/student/profile-setup', { replace: true });
     } catch (err) {
       const serverMsg =
-        err.response?.data?.error?.message ||
-        (err.response?.status === 400
-          ? 'Registration failed. Email may already be registered or invalid.'
-          : err.response?.status === 503
-          ? 'Database service is currently unavailable. Please verify that PostgreSQL is running.'
-          : err.message === 'Network Error' || !err.response
-          ? 'Unable to connect to the backend server. Please verify the API server is running.'
-          : 'Registration failed. Please try again.');
+        err.response?.status === 429
+          ? err.response?.data?.error?.message || 'Too many registration attempts. Please wait a few minutes.'
+          : err.response?.data?.error?.message ||
+            (err.response?.status === 400
+              ? 'Registration failed. Email may already be registered or invalid.'
+              : err.response?.status === 503
+              ? 'Database service is currently unavailable. Please verify that PostgreSQL is running.'
+              : err.message === 'Network Error' || !err.response
+              ? 'Unable to connect to the backend server. Please verify the API server is running.'
+              : 'Registration failed. Please try again.');
       setError(serverMsg);
     } finally {
       setLoading(false);

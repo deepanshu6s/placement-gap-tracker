@@ -48,14 +48,16 @@ export const LoginPage = () => {
       }
     } catch (err) {
       const serverMsg =
-        err.response?.data?.error?.message ||
-        (err.response?.status === 401
-          ? 'Invalid credentials or inactive account. Please check your email and password.'
-          : err.response?.status === 503
-          ? 'Database service is currently unavailable. Please verify that PostgreSQL is running.'
-          : err.message === 'Network Error' || !err.response
-          ? 'Unable to connect to the backend server. Please verify the API server is running.'
-          : 'Login failed. Please try again.');
+        err.response?.status === 429
+          ? err.response?.data?.error?.message || 'Too many login attempts. Please wait a few minutes and try again.'
+          : err.response?.data?.error?.message ||
+            (err.response?.status === 401
+              ? 'Invalid credentials or inactive account. Please check your email and password.'
+              : err.response?.status === 503
+              ? 'Database service is currently unavailable. Please verify that PostgreSQL is running.'
+              : err.message === 'Network Error' || !err.response
+              ? 'Unable to connect to the backend server. Please verify the API server is running.'
+              : 'Login failed. Please try again.');
       setError(serverMsg);
     } finally {
       setLoading(false);
