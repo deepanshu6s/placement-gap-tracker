@@ -225,7 +225,7 @@ export const SkillBaselinePage = () => {
                     }`}
                     style={{
                       background: currentStep === idx ? 'var(--surface-hover)' : 'transparent',
-                      color: currentStep === idx ? 'var(--color-orange)' : 'var(--text-secondary)',
+                      color: currentStep === idx ? 'var(--color-primary)' : 'var(--text-secondary)',
                       border: currentStep === idx ? '1px solid var(--border-active)' : '1px solid transparent',
                     }}
                   >
@@ -272,7 +272,7 @@ export const SkillBaselinePage = () => {
                     color: 'var(--text-primary)',
                   }}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = 'var(--color-orange)';
+                    e.currentTarget.style.borderColor = 'var(--color-primary)';
                     e.currentTarget.style.boxShadow = '0 0 0 3px rgba(196, 90, 24, 0.15)';
                   }}
                   onBlur={(e) => {
@@ -344,7 +344,7 @@ export const SkillBaselinePage = () => {
                 className="p-4 rounded-xl border flex items-start gap-3"
                 style={{ background: 'var(--surface-input)', borderColor: 'var(--border-primary)' }}
               >
-                <ShieldCheck size={24} style={{ color: 'var(--color-orange)', flexShrink: 0 }} />
+                <ShieldCheck size={24} style={{ color: 'var(--color-primary)', flexShrink: 0 }} />
                 <div className="text-xs sm:text-sm space-y-1" style={{ color: 'var(--text-secondary)' }}>
                   <p className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                     Self-Ratings are Preparation Baselines, Not Exam Scores
@@ -412,7 +412,7 @@ export const SkillBaselinePage = () => {
                 <div
                   className="h-full transition-all duration-300"
                   style={{
-                    background: 'var(--color-orange)',
+                    background: 'var(--color-primary)',
                     width: `${Math.round(((activeSkillIdx + 1) / totalSkills) * 100)}%`,
                   }}
                 />
@@ -431,7 +431,7 @@ export const SkillBaselinePage = () => {
                     to={`/student/skills/${currentSkill.skill_id}`}
                     target="_blank"
                     className="text-xs font-semibold hover:underline"
-                    style={{ color: 'var(--color-orange)' }}
+                    style={{ color: 'var(--color-primary)' }}
                   >
                     View Skill Details &rarr;
                   </Link>
@@ -462,8 +462,8 @@ export const SkillBaselinePage = () => {
                       className="p-3.5 rounded-xl border cursor-pointer transition-all flex items-start gap-3"
                       style={{
                         background: isSelected ? 'var(--surface-hover)' : 'var(--surface-card)',
-                        borderColor: isSelected ? 'var(--color-orange)' : 'var(--border-primary)',
-                        boxShadow: isSelected ? '0 0 0 1px var(--color-orange)' : 'none',
+                        borderColor: isSelected ? 'var(--color-primary)' : 'var(--border-primary)',
+                        boxShadow: isSelected ? '0 0 0 1px var(--color-primary)' : 'none',
                       }}
                     >
                       <input
@@ -472,7 +472,7 @@ export const SkillBaselinePage = () => {
                         name={`skill-${currentSkill.skill_id}`}
                         checked={isSelected}
                         onChange={() => handleSelectProficiency(currentSkill.skill_id, opt.value)}
-                        className="mt-1 accent-[var(--color-orange)]"
+                        className="mt-1 accent-[var(--color-primary)]"
                       />
                       <label htmlFor={`opt-${opt.value}`} className="flex-1 cursor-pointer">
                         <div className="flex items-center justify-between">
@@ -505,12 +505,12 @@ export const SkillBaselinePage = () => {
                       className="w-7 h-7 rounded-md text-xs font-bold transition-all border flex items-center justify-center"
                       style={{
                         background: isCurrent
-                          ? 'var(--color-orange)'
+                          ? 'var(--color-primary)'
                           : isDone
                           ? 'var(--surface-hover)'
                           : 'transparent',
                         borderColor: isCurrent
-                          ? 'var(--color-orange)'
+                          ? 'var(--color-primary)'
                           : isDone
                           ? 'var(--border-active)'
                           : 'var(--border-primary)',
@@ -596,7 +596,7 @@ export const SkillBaselinePage = () => {
                   className="p-3.5 rounded-xl border text-center"
                   style={{ background: 'var(--surface-input)', borderColor: 'var(--border-primary)' }}
                 >
-                  <span className="block text-2xl font-black" style={{ color: 'var(--color-orange)' }}>
+                  <span className="block text-2xl font-black" style={{ color: 'var(--color-primary)' }}>
                     {summaryData.proficient_count || 0}
                   </span>
                   <span className="text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>

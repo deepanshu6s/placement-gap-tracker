@@ -121,15 +121,15 @@ const RoleCard = ({ role, isTargetRole, onSelectTarget }) => {
       hover
       className="flex flex-col justify-between transition-colors"
       style={{
-        borderColor: isTargetRole ? 'var(--color-orange)' : 'var(--border-primary)',
-        boxShadow: isTargetRole ? '0 0 0 1px var(--color-orange)' : 'var(--shadow-card)',
+        borderColor: isTargetRole ? 'var(--color-primary)' : 'var(--border-primary)',
+        boxShadow: isTargetRole ? '0 0 0 1px var(--color-primary)' : 'var(--shadow-card)',
       }}
     >
       <div>
         <div className="flex items-start justify-between gap-3 mb-3">
           <div
             className="p-2 rounded-lg"
-            style={{ background: 'var(--surface-hover)', color: 'var(--color-orange)' }}
+            style={{ background: 'var(--surface-hover)', color: 'var(--color-primary)' }}
           >
             <Compass size={18} />
           </div>
@@ -168,7 +168,7 @@ const RoleCard = ({ role, isTargetRole, onSelectTarget }) => {
         <button
           onClick={handleToggle}
           className="w-full flex items-center justify-between text-xs font-semibold py-1 focus:outline-none transition-colors"
-          style={{ color: 'var(--color-orange)' }}
+          style={{ color: 'var(--color-primary)' }}
         >
           <span>{expanded ? 'Hide Required Skills' : 'View Skill Criteria'}</span>
           {expanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
@@ -205,7 +205,7 @@ const RoleCard = ({ role, isTargetRole, onSelectTarget }) => {
                   >
                     <div className="flex items-center gap-1.5">
                       <span
-                        className="font-semibold group-hover:text-[var(--color-orange)] transition-colors"
+                        className="font-semibold group-hover:text-[var(--color-primary)] transition-colors"
                         style={{ color: 'var(--text-primary)' }}
                       >
                         {req.skill_name}

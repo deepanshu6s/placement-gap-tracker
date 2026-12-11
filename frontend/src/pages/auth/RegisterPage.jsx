@@ -131,7 +131,7 @@ export const RegisterPage = () => {
                   color: 'var(--text-primary)',
                 }}
                 onFocus={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--color-orange)';
+                  e.currentTarget.style.borderColor = 'var(--color-primary)';
                   e.currentTarget.style.boxShadow = '0 0 0 3px rgba(196, 90, 24, 0.15)';
                 }}
                 onBlur={(e) => {
@@ -184,7 +184,7 @@ export const RegisterPage = () => {
           <Link
             to="/login"
             className="font-semibold hover:underline inline-flex items-center gap-1 transition-colors"
-            style={{ color: 'var(--color-orange)' }}
+            style={{ color: 'var(--color-primary)' }}
           >
             Sign In <ArrowRight size={13} />
           </Link>

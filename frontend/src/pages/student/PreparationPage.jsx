@@ -180,7 +180,7 @@ export const PreparationPage = () => {
           <Card hover>
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <span className="uppercase tracking-wider">Total Hours</span>
-              <div className="p-2 rounded-md" style={{ background: 'var(--surface-hover)', color: 'var(--color-orange)' }}>
+              <div className="p-2 rounded-md" style={{ background: 'var(--surface-hover)', color: 'var(--color-primary)' }}>
                 <Clock size={16} />
               </div>
             </div>
@@ -210,7 +210,7 @@ export const PreparationPage = () => {
           <Card hover>
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <span className="uppercase tracking-wider">Data Privacy</span>
-              <div className="p-2 rounded-md" style={{ background: 'var(--surface-hover)', color: 'var(--color-orange)' }}>
+              <div className="p-2 rounded-md" style={{ background: 'var(--surface-hover)', color: 'var(--color-primary)' }}>
                 <Lock size={16} />
               </div>
             </div>
@@ -263,7 +263,7 @@ export const PreparationPage = () => {
                       color: 'var(--text-primary)',
                     }}
                     onFocus={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-orange)';
+                      e.currentTarget.style.borderColor = 'var(--color-primary)';
                       e.currentTarget.style.boxShadow = '0 0 0 3px rgba(196, 90, 24, 0.15)';
                     }}
                     onBlur={(e) => {
@@ -297,7 +297,7 @@ export const PreparationPage = () => {
                       color: 'var(--text-primary)',
                     }}
                     onFocus={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--color-orange)';
+                      e.currentTarget.style.borderColor = 'var(--color-primary)';
                       e.currentTarget.style.boxShadow = '0 0 0 3px rgba(196, 90, 24, 0.15)';
                     }}
                     onBlur={(e) => {
@@ -399,7 +399,7 @@ export const PreparationPage = () => {
                             <Link
                               to={`/student/skills/${log.skill_id}`}
                               className="text-xs font-semibold hover:underline transition-colors"
-                              style={{ color: 'var(--color-orange)' }}
+                              style={{ color: 'var(--color-primary)' }}
                             >
                               {log.skill_name || 'View Skill'} &rarr;
                             </Link>
@@ -420,7 +420,7 @@ export const PreparationPage = () => {
                           style={{
                             background: 'var(--surface-hover)',
                             borderColor: 'var(--border-primary)',
-                            color: 'var(--color-orange)',
+                            color: 'var(--color-primary)',
                           }}
                         >
                           {log.hours_spent} Hours
@@ -447,7 +447,7 @@ export const PreparationPage = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1.5 hover:underline font-medium"
-                            style={{ color: 'var(--color-orange)' }}
+                            style={{ color: 'var(--color-primary)' }}
                           >
                             <span>Study Material Link</span>
                             <ExternalLink size={12} />

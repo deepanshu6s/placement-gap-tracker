@@ -140,7 +140,7 @@ export const RoadmapPage = () => {
           <Card hover>
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <span>ROLE SKILLS</span>
-              <Target size={14} style={{ color: 'var(--color-orange)' }} />
+              <Target size={14} style={{ color: 'var(--color-primary)' }} />
             </div>
             <div className="mt-2 text-2xl font-extrabold" style={{ color: 'var(--text-primary)' }}>
               {metrics.total_skills || 0}
@@ -179,9 +179,9 @@ export const RoadmapPage = () => {
           <Card hover>
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <span>BENCHMARKS MET</span>
-              <CheckCircle2 size={14} style={{ color: 'var(--color-orange)' }} />
+              <CheckCircle2 size={14} style={{ color: 'var(--color-primary)' }} />
             </div>
-            <div className="mt-2 text-2xl font-extrabold" style={{ color: 'var(--color-orange)' }}>
+            <div className="mt-2 text-2xl font-extrabold" style={{ color: 'var(--color-primary)' }}>
               {metrics.skills_meeting_target || 0}
             </div>
             <p className="text-[11px] mt-1" style={{ color: 'var(--text-secondary)' }}>
@@ -192,9 +192,9 @@ export const RoadmapPage = () => {
           <Card hover>
             <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
               <span>TASKS DONE</span>
-              <BookOpen size={14} style={{ color: 'var(--color-orange)' }} />
+              <BookOpen size={14} style={{ color: 'var(--color-primary)' }} />
             </div>
-            <div className="mt-2 text-2xl font-extrabold" style={{ color: 'var(--color-orange)' }}>
+            <div className="mt-2 text-2xl font-extrabold" style={{ color: 'var(--color-primary)' }}>
               {metrics.tasks_completed || 0}
             </div>
             <p className="text-[11px] mt-1" style={{ color: 'var(--text-secondary)' }}>
@@ -242,9 +242,9 @@ export const RoadmapPage = () => {
                 style={{
                   background: filterPriority === f.id ? 'var(--surface-hover)' : 'transparent',
                   borderColor:
-                    filterPriority === f.id ? 'var(--color-orange)' : 'var(--border-primary)',
+                    filterPriority === f.id ? 'var(--color-primary)' : 'var(--border-primary)',
                   color:
-                    filterPriority === f.id ? 'var(--color-orange)' : 'var(--text-secondary)',
+                    filterPriority === f.id ? 'var(--color-primary)' : 'var(--text-secondary)',
                 }}
               >
                 {f.label}
@@ -296,7 +296,7 @@ export const RoadmapPage = () => {
                     borderColor: isCritical
                       ? 'var(--color-coral)'
                       : isHigh
-                      ? 'var(--color-orange)'
+                      ? 'var(--color-primary)'
                       : 'var(--border-primary)',
                     boxShadow: 'var(--shadow-card)',
                   }}
@@ -310,7 +310,7 @@ export const RoadmapPage = () => {
                           style={{
                             background: 'var(--surface-hover)',
                             border: '1px solid var(--border-primary)',
-                            color: 'var(--color-orange)',
+                            color: 'var(--color-primary)',
                           }}
                         >
                           {index + 1}
@@ -334,9 +334,9 @@ export const RoadmapPage = () => {
                           </Badge>
                         )}
 
-                        {item.evidence_metrics?.accepted_evidence > 0 && (
-                          <Badge variant="orange" size="sm">
-                            {item.evidence_metrics.accepted_evidence} Verified
+                        {item.evidence_metrics?.total_evidence > 0 && (
+                          <Badge variant="teal" size="sm">
+                            {item.evidence_metrics.total_evidence} Evidence
                           </Badge>
                         )}
 
@@ -344,32 +344,6 @@ export const RoadmapPage = () => {
                           Requirement: <strong>{item.required_level}%</strong> • Weight: {item.weight}/5
                         </span>
                       </div>
-
-                      {/* Faculty Revision Alert if applicable */}
-                      {item.evidence_metrics?.has_needs_improvement && (
-                        <div
-                          className="p-3 rounded-lg border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                          style={{
-                            background: 'var(--surface-input)',
-                            borderColor: 'var(--color-coral)',
-                          }}
-                        >
-                          <div className="flex items-center gap-2">
-                            <AlertTriangle size={15} style={{ color: 'var(--color-coral)', flexShrink: 0 }} />
-                            <div>
-                              <strong style={{ color: 'var(--color-coral)' }}>Faculty Revision Requested: </strong>
-                              <span style={{ color: 'var(--text-primary)' }}>
-                                "{item.evidence_metrics.latest_feedback}"
-                              </span>
-                            </div>
-                          </div>
-                          <Link to="/student/evidence">
-                            <Button variant="primary" size="sm">
-                              Revise in Portfolio
-                            </Button>
-                          </Link>
-                        </div>
-                      )}
 
                       {/* Reason */}
                       <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
@@ -382,11 +356,11 @@ export const RoadmapPage = () => {
                         style={{ background: 'var(--surface-input)', borderColor: 'var(--border-primary)' }}
                       >
                         <div className="flex items-start gap-2">
-                          <strong style={{ color: 'var(--color-orange)' }}>Next Action:</strong>
+                          <strong style={{ color: 'var(--color-primary)' }}>Next Action:</strong>
                           <span style={{ color: 'var(--text-primary)' }}>{item.recommended_action}</span>
                         </div>
                         <div className="flex items-start gap-2">
-                          <strong style={{ color: 'var(--color-amber)' }}>Target Outcome:</strong>
+                          <strong style={{ color: 'var(--color-teal)' }}>Target Outcome:</strong>
                           <span style={{ color: 'var(--text-secondary)' }}>{item.expected_outcome}</span>
                         </div>
                       </div>
@@ -407,7 +381,7 @@ export const RoadmapPage = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-1 hover:underline font-medium"
-                            style={{ color: 'var(--color-orange)' }}
+                            style={{ color: 'var(--color-primary)' }}
                           >
                             <span>Official Docs ({item.top_resource.title})</span>
                             <ExternalLink size={11} />
@@ -445,7 +419,7 @@ export const RoadmapPage = () => {
           </div>
         ) : (
           <Card className="text-center py-12">
-            <CheckCircle2 size={36} className="mx-auto mb-2" style={{ color: 'var(--color-orange)' }} />
+            <CheckCircle2 size={36} className="mx-auto mb-2" style={{ color: 'var(--color-primary)' }} />
             <h3 className="font-bold text-sm" style={{ color: 'var(--text-primary)' }}>
               No Objectives in This Filter
             </h3>

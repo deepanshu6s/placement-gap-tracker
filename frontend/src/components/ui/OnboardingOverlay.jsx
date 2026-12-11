@@ -21,7 +21,7 @@ const SLIDES = [
   {
     id: 'welcome',
     icon: Sparkles,
-    iconColor: '#FF6A2A',
+    iconColor: '#6658E8',
     iconBg: 'rgba(255,106,42,0.12)',
     title: 'Welcome to PlacementTracker',
     subtitle: 'Your AI-powered readiness companion',
@@ -36,7 +36,7 @@ const SLIDES = [
   {
     id: 'dashboard',
     icon: LayoutDashboard,
-    iconColor: '#FF6A2A',
+    iconColor: '#6658E8',
     iconBg: 'rgba(255,106,42,0.12)',
     title: 'Your Dashboard & Readiness Score',
     subtitle: 'Your north star at a glance',
@@ -81,7 +81,7 @@ const SLIDES = [
   {
     id: 'profile',
     icon: UserCheck,
-    iconColor: '#FF6A2A',
+    iconColor: '#6658E8',
     iconBg: 'rgba(255,106,42,0.12)',
     title: 'Set Up Your Profile First',
     subtitle: 'The engine needs fuel',
