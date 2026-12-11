@@ -8,5 +8,7 @@ module.exports = {
   ReadinessService: require('./readiness.service'),
   PreparationService: require('./preparation.service'),
   RecommendationService: require('./recommendation.service'),
-  FacultyService: require('./faculty.service'),
+  ResumeService: require('./resume.service'),
+  DsaService: require('./dsa.service'),
+  PlannerService: require('./planner.service'),
 };

@@ -1,29 +1,19 @@
 # PathPilot Autonomous Build Log
 
-## Starting Baseline
+## Current State
 - **Branch**: `master`
 - **Recovery Tag**: `pre-pathpilot-redesign` (`d0c013c`)
-- **Milestone Commits**:
-  - `8f2a48e` — `fix: stabilize authentication, assessment security, and student-first baseline`
-  - `de3c355` — `feat: build PathPilot platform redesign, modules, seeds, and tests`
+- **Database**: PostgreSQL 15 (`placement_tracker_db`) running via Docker Compose; all 4 migrations applied (`1734000000000_pathpilot_platform_tables` latest) and seeds executed (`npm run seed`).
+- **Preserved Student Data**: 12 users and 4 existing student profiles preserved intact; database now has 14 career roles, 57 skills, 139 questions, 17 DSA topics, and 9 interview questions.
 
-## Completed Tasks
-1. **P0 Foundation & Security**: Removed faculty/admin routes & UI; switched refresh tokens to `httpOnly` `SameSite=Lax` cookies with single-flight refresh lock; added `authenticate` to `/api/auth/logout`; replaced committed hex secrets in `backend/.env.example`; added server-side timer, question-ownership, and duplicate-question checks in `AssessmentService.submitAttempt`; fixed `PATCH /api/students/me/target-role`, `EVIDENCE_TYPES`, and `RoadmapService` contract.
-2. **Design System & Navigation Shell**: Replaced warm-orange/black theme with PathPilot palette (`#101828` deep navy sidebar, `#6658E8` indigo, `#12B891` teal, `#F4B45F` amber, `#F5F7FC` canvas); built `Sidebar`, `Navbar`, `Modal`, `Skeleton`, `EmptyState`, `ErrorState`, `ToastContainer`.
-3. **Public Website & Resume-First Onboarding**: Built `LandingPage`, `HowItWorksPage`, `ExploreRolesPage`, and 3-step `ProfileSetupPage` with `multer` + magic-byte validation (`resumeParser.utils.js`).
-4. **Roles, 3-State Gap Analysis & Refactored Workspaces**: Built `RoleComparisonPage`, 3-state `SkillGapsPage`, and refactored `DashboardPage` and `SkillDetailPage`.
-5. **Quiz Center, DSA Studio, Roadmap, Career Coach, Study Planner, Portfolio, Interview Prep, Application Tracker, Analytics, Profile/Settings**: Implemented full backend routes/controllers/services/repositories, forward migration `1734000000000_pathpilot_platform_tables.js`, idempotent seeds (`004_pathpilot_seed.js`, `demo_seed.js`), Docker/CI updates, and documentation.
+## Issues Identified & Fixed in Live Verification
+1. `backend/src/services/evidence.service.js` & `backend/src/services/index.js`: Removed leftover `faculty.repository` and `faculty.service` imports that caused 500s on `/api/students/evidence`.
+2. `backend/src/controllers/gap.controller.js`: `GET /api/skill-gaps/me` and `POST /api/skill-gaps/recompute` now default to `req.user.targetRoleId` so `skill_state`, `priority_tier`, and `priority_reason` are always returned for the student's active target role.
+3. `frontend/src/pages/student/RoadmapPage.jsx` & 7 other frontend files: Removed remaining `--color-orange` / `#FF6A2A` legacy references and faculty-revision UI blocks.
+4. `backend/tests/integration/pathpilot_e2e.test.js`: Added end-to-end integration tests covering `httpOnly` cookie refresh/logout, resume upload magic-byte validation & review, role comparison & target role switching, 3-state skill gaps, roadmap metrics, Career Coach, Quiz Center Practice/Submit/History, DSA Studio, Study Planner, Interview Prep/STAR, Application Tracker, and cross-student isolation.
 
-## Tests & Build Executed
-- `cd backend; npx jest tests/unit` → **2/2 suites passed (23/23 tests)** (`env_security.test.js`, `pathpilot_core.test.js`).
-- `node -e "...require('./src/app')..."` → **Passed** (`Express app loaded OK`).
-- `cd frontend; npm test -- --run` → **4/4 test files passed (15/15 tests)** (`themeAndServices.test.jsx`, `workspaceAndEvidence.test.jsx`, `pathpilotModules.test.jsx`, `App.test.jsx`).
-- `cd frontend; npm run build` → **Passed** (`vite build` production bundle).
-
-## Current Blocking Issue
-- PostgreSQL on `localhost:5432` and Docker Desktop were not running in this environment, so `npm run migrate:up`, `npm run seed`, `npm run seed:demo`, and the 6 DB-dependent integration test suites in `backend/tests/integration/` could not be executed locally.
-
-## Next Task (For Local Verification)
-1. Start Docker Desktop and run `docker compose up -d postgres`.
-2. Run `cd backend; npm run migrate:up; npm run seed; npm test`.
-3. Optionally configure `DEMO_STUDENT_EMAIL` and `DEMO_STUDENT_PASSWORD` in `backend/.env` and run `npm run seed:demo`.
+## Verification Results
+- **Backend (`cd backend; npm test`)**: **8/8 suites passed (65/65 tests)** against live PostgreSQL (`placement_tracker_db`).
+- **Frontend (`cd frontend; npm test -- --run`)**: **4/4 test files passed (15/15 tests)**.
+- **Frontend Build (`cd frontend; npm run build`)**: **Passed** (`vite build`).
+- **Live Health Check**: `GET http://localhost:5000/api/health` returned `200` with `database: "connected"`.

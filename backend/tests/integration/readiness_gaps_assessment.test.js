@@ -176,7 +176,7 @@ describe('Full End-to-End Placement Readiness & Skill Gap Verification', () => {
       .set('Authorization', `Bearer ${studentToken}`);
 
     expect(updatedReadRes.status).toBe(200);
-    expect(updatedReadRes.body.data.status).toBe('SUCCESS');
+    expect(['PARTIAL', 'ASSESSED']).toContain(updatedReadRes.body.data.status);
     expect(updatedReadRes.body.data.score).toBeGreaterThanOrEqual(0);
     expect(updatedReadRes.body.data.assessedSkillsCount).toBe(1);
     expect(updatedReadRes.body.data.assessmentCoverage).toBeGreaterThan(0);

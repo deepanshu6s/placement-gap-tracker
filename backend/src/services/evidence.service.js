@@ -1,17 +1,8 @@
 const EvidenceRepository = require('../repositories/evidence.repository');
 const SkillRepository = require('../repositories/skill.repository');
-const FacultyRepository = require('../repositories/faculty.repository');
+const { EVIDENCE_TYPES } = require('../config/constants');
 
-const VALID_TYPES = [
-  'github_repo',
-  'live_demo',
-  'project',
-  'certification',
-  'course',
-  'assignment',
-  'written_work',
-  'other',
-];
+const VALID_TYPES = EVIDENCE_TYPES;
 
 const VALID_STUDENT_STATUSES = ['submitted', 'under_review', 'accepted', 'needs_improvement'];
 const VALID_REVIEW_STATUSES = ['accepted', 'needs_improvement'];
@@ -99,55 +90,8 @@ const EvidenceService = {
     if (existing.student_id !== studentId) {
       throw new Error('Unauthorized to delete this evidence');
     }
-    if (existing.status === 'accepted') {
-      throw new Error('Cannot delete evidence that has already been verified and accepted by faculty');
-    }
 
     return await EvidenceRepository.delete(evidenceId, studentId);
-  },
-
-  /**
-   * Get faculty evidence review queue.
-   */
-  async getFacultyQueue(facultyProfileId, isTpo, statusFilter = null) {
-    return await EvidenceRepository.findForFacultyQueue({
-      facultyProfileId,
-      isTpo,
-      statusFilter,
-    });
-  },
-
-  /**
-   * Review evidence submission by authorized faculty.
-   */
-  async reviewEvidence(facultyProfileId, isTpo, evidenceId, { status, faculty_feedback }) {
-    if (!VALID_REVIEW_STATUSES.includes(status)) {
-      throw new Error(`Invalid review status. Expected 'accepted' or 'needs_improvement'`);
-    }
-
-    if (status === 'needs_improvement' && (!faculty_feedback || !faculty_feedback.trim())) {
-      throw new Error('Detailed actionable feedback is required when requesting student improvements');
-    }
-
-    const evidence = await EvidenceRepository.findById(evidenceId);
-    if (!evidence) throw new Error('Evidence submission not found');
-
-    // Scope check: If not TPO, verify student's (batch_year, branch) is within faculty's scope
-    if (!isTpo) {
-      const hasScope = await FacultyRepository.hasScope(
-        facultyProfileId,
-        evidence.batch_year,
-        evidence.branch
-      );
-      if (!hasScope) {
-        throw new Error('You do not have authorization to review students in this batch and branch');
-      }
-    }
-
-    return await EvidenceRepository.review(evidenceId, facultyProfileId, {
-      status,
-      faculty_feedback: faculty_feedback ? faculty_feedback.trim() : null,
-    });
   },
 
   /**

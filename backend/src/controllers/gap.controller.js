@@ -4,7 +4,10 @@ const { successResponse, errorResponse } = require('../utils/response.utils');
 const GapController = {
   async getMyGaps(req, res, next) {
     try {
-      const { roleId } = req.query; // optional filter
+      const roleId = req.query.roleId || req.user.targetRoleId;
+      if (!roleId) {
+        return successResponse(res, []);
+      }
       const gaps = await GapService.getStudentGaps(req.user.studentProfileId, roleId);
       return successResponse(res, gaps);
     } catch (err) {
@@ -14,14 +17,14 @@ const GapController = {
 
   async recompute(req, res, next) {
     try {
-      const { role_id } = req.body;
-      if (!role_id) return errorResponse(res, 400, 'BAD_REQUEST', 'role_id is required');
-      const gaps = await GapService.recompute(req.user.studentProfileId, role_id);
+      const roleId = req.body.role_id || req.user.targetRoleId;
+      if (!roleId) return errorResponse(res, 400, 'BAD_REQUEST', 'Target role is required');
+      const gaps = await GapService.recompute(req.user.studentProfileId, roleId);
       return successResponse(res, gaps);
     } catch (err) {
       next(err);
     }
-  }
+  },
 };
 
 module.exports = GapController;

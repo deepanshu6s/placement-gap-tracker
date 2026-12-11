@@ -5,7 +5,6 @@ const { pool } = require('../../src/config/db');
 describe('Task 3 Integration: Learning Workspace, Evidence Portfolio, and Assessment Remediation', () => {
   let student1Token, student1UserId, student1ProfileId;
   let student2Token, student2UserId, student2ProfileId;
-  let facultyToken, facultyUserId, facultyProfileId;
   let testSkillId;
   let testRoleId;
   let testEvidenceId;
@@ -31,17 +30,6 @@ describe('Task 3 Integration: Learning Workspace, Evidence Portfolio, and Assess
     student2UserId = s2Reg.body.data.id;
     const s2Login = await request(app).post('/api/auth/login').send(s2Creds);
     student2Token = s2Login.body.data.accessToken;
-
-    // 3. Create Faculty (TPO)
-    const facCreds = {
-      email: `faculty_ws_${Date.now()}@test.edu`,
-      password: 'Password123!',
-    };
-    const facReg = await request(app).post('/api/auth/register').send(facCreds);
-    facultyUserId = facReg.body.data.id;
-    await pool.query("UPDATE users SET role = 'faculty' WHERE id = $1", [facultyUserId]);
-    const facLogin = await request(app).post('/api/auth/login').send(facCreds);
-    facultyToken = facLogin.body.data.accessToken;
 
     // Seed/find a role and skill
     const roleRes = await pool.query('SELECT id FROM career_roles WHERE is_active = true LIMIT 1');
@@ -77,24 +65,14 @@ describe('Task 3 Integration: Learning Workspace, Evidence Portfolio, and Assess
         profile_completed: true,
       });
     student2ProfileId = p2Res.body.data.id;
-
-    // Setup faculty profile (TPO for global review access)
-    const fpRes = await pool.query(
-      `INSERT INTO faculty_profiles (user_id, full_name, department, is_tpo)
-       VALUES ($1, 'Prof. Mentor', 'Computer Science', true)
-       RETURNING id`,
-      [facultyUserId]
-    );
-    facultyProfileId = fpRes.rows[0].id;
   });
 
   afterAll(async () => {
     // Clean up
     if (student1UserId) {
-      await pool.query('DELETE FROM users WHERE id IN ($1, $2, $3)', [
+      await pool.query('DELETE FROM users WHERE id IN ($1, $2)', [
         student1UserId,
         student2UserId,
-        facultyUserId,
       ]);
     }
     await pool.end();
@@ -257,60 +235,20 @@ describe('Task 3 Integration: Learning Workspace, Evidence Portfolio, and Assess
   });
 
   // =========================================================================
-  // 3. FACULTY EVIDENCE REVIEW WORKFLOW
+  // 3. STUDENT EVIDENCE OWNERSHIP & PRIVACY
   // =========================================================================
-  describe('Faculty Evidence Review Workflow', () => {
-    it('GET /api/faculty/evidence returns review queue for authorized faculty', async () => {
-      const res = await request(app)
-        .get('/api/faculty/evidence')
-        .set('Authorization', `Bearer ${facultyToken}`);
+  describe('Student Evidence Ownership Enforcement', () => {
+    it('blocks student 2 from updating or deleting student 1 evidence', async () => {
+      const putRes = await request(app)
+        .put(`/api/students/evidence/${testEvidenceId}`)
+        .set('Authorization', `Bearer ${student2Token}`)
+        .send({ title: 'Hijacked Evidence' });
+      expect([403, 404]).toContain(putRes.status);
 
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(Array.isArray(res.body.data)).toBe(true);
-      expect(res.body.data.some((e) => e.id === testEvidenceId)).toBe(true);
-    });
-
-    it('PUT /api/faculty/evidence/:id/review rejects needs_improvement without feedback comment', async () => {
-      const res = await request(app)
-        .put(`/api/faculty/evidence/${testEvidenceId}/review`)
-        .set('Authorization', `Bearer ${facultyToken}`)
-        .send({
-          status: 'needs_improvement',
-          faculty_feedback: '',
-        });
-
-      expect(res.status).toBe(400);
-      expect(res.body.success).toBe(false);
-      expect(res.body.error.message).toContain('feedback is required');
-    });
-
-    it('PUT /api/faculty/evidence/:id/review accepts valid review with feedback', async () => {
-      const res = await request(app)
-        .put(`/api/faculty/evidence/${testEvidenceId}/review`)
-        .set('Authorization', `Bearer ${facultyToken}`)
-        .send({
-          status: 'accepted',
-          faculty_feedback: 'Demonstrates solid proficiency in schema normalization and query optimization. Approved.',
-        });
-
-      expect(res.status).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.status).toBe('accepted');
-      expect(res.body.data.faculty_feedback).toContain('Demonstrates solid proficiency');
-      expect(res.body.data.reviewed_at).not.toBeNull();
-    });
-
-    it('blocks student accounts from performing faculty reviews', async () => {
-      const res = await request(app)
-        .put(`/api/faculty/evidence/${testEvidenceId}/review`)
-        .set('Authorization', `Bearer ${student1Token}`)
-        .send({
-          status: 'accepted',
-          faculty_feedback: 'Self approval attempt.',
-        });
-
-      expect(res.status).toBe(403);
+      const delRes = await request(app)
+        .delete(`/api/students/evidence/${testEvidenceId}`)
+        .set('Authorization', `Bearer ${student2Token}`);
+      expect([403, 404]).toContain(delRes.status);
     });
   });
 
@@ -376,7 +314,7 @@ describe('Task 3 Integration: Learning Workspace, Evidence Portfolio, and Assess
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveProperty('metrics');
       expect(res.body.data.metrics).toHaveProperty('tasks_completed');
-      expect(res.body.data.metrics).toHaveProperty('evidence_accepted');
+      expect(res.body.data.metrics).toHaveProperty('evidence_total');
       expect(res.body.data.metrics.tasks_completed).toBeGreaterThanOrEqual(1);
     });
   });
